@@ -568,6 +568,60 @@ body:not(.te) #eAdd{display:none}
 .cskip{display:block;width:100%;height:48px;margin-top:8px;border:0;background:none;color:var(--accent);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.dif,.copts button{transition:none}}
 
+/* ---- cartão da troca (v25): hora > máquina + onde está a garra, de relance ---- */
+.tgo{gap:0;padding:14px 14px 12px}
+.ttop{display:flex;align-items:baseline;gap:8px;min-height:30px}
+.ttop time{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.trel.sem{font-size:15px;color:var(--mute)}
+.ttop .dpill{position:static;margin-left:auto;align-self:center}
+.tkeys{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:10px}
+.tk{display:grid;align-content:center;gap:1px;min-height:58px;padding:7px 12px;border-radius:12px;background:var(--bg)}
+.tk small{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--mute)}
+.tk b{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tk.maq{min-width:76px}
+.tk.loc{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:0;background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.tk.loc .tc{display:grid;align-content:center;gap:1px;padding:7px 10px;min-width:0}
+.tk.loc .tc+.tc{box-shadow:-1px 0 0 color-mix(in srgb,var(--accent) 18%,transparent)}
+.tk.loc b{color:var(--accent)}
+.tk.loc small{color:color-mix(in srgb,var(--accent) 70%,var(--mute))}
+.tk.loc.none{display:grid;grid-template-columns:1fr;padding:7px 12px;background:var(--bg)}
+.tk.loc.none b{font-size:15px;font-weight:600;color:var(--mute);letter-spacing:0}
+.tk.loc.none small{color:var(--mute)}
+.tgo .tm{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:14px;color:var(--mute);min-width:0}
+.tgo .tm .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgo .tchev{position:static;transform:none;margin-left:auto;padding-left:6px;font-size:20px;line-height:1}
+.tgo .tx{margin-top:8px}
+
+/* textos longos não quebram o cartão: a máquina tem largura máxima e a localização nunca é espremida */
+.tkeys{grid-template-columns:minmax(76px,max-content) minmax(0,1fr)}
+.tk.maq{max-width:132px;min-width:0}
+.tk b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk.maq.long b{font-size:17px;line-height:1.25}
+.tk.loc{min-width:186px}
+.tgo .tm{display:block;position:relative;padding-right:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgo .tm .tn{white-space:normal}
+.tgo .tchev{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;padding:0}
+.me b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* v25: topo = hora (esquerda) + máquina (direita); a localização ocupa a largura toda */
+.ttop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.thr{display:grid;gap:1px;min-width:0}
+.thr time{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.05}
+.tmaq{display:grid;justify-items:end;min-width:0;max-width:55%;text-align:right}
+.tmaq small{font-size:12px;font-weight:600;color:var(--mute)}
+.tmaq b{max-width:100%;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmaq.long b{font-size:18px;line-height:1.3}
+.tkeys{display:block;margin-top:10px}
+.tk.loc{min-width:0}
+.tk small{font-size:12px;letter-spacing:0;text-transform:none}
+.tk.loc .tc{padding:8px 12px}
+.tk.loc b{font-size:26px}
+.tgo .tm{display:flex;align-items:center;gap:8px;padding-right:0;overflow:visible;white-space:normal}
+.tgo .tmt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgo .tm .tn{white-space:nowrap}
+.tgo .tm .dpill{position:static;flex:none;padding:3px 9px 3px 8px;font-size:12px}
+.tgo .tchev{position:static;transform:none;flex:none}
+
 </style>
 </head>
 <body>
@@ -1014,31 +1068,35 @@ function pessoaPorEmail(e){
 /* ---- próximas trocas ----
    Hoje cada troca é digitada no app (molde, máquina e hora). O formato é o mesmo que o painel
    "Próximas trocas" da fábrica mostra, para que uma futura integração só precise preencher esta lista. */
-var TROCA_JANELA = 60 * 60 * 1000, TROCA_SEM_HORA = 24 * 60 * 60 * 1000;
+/* A troca só sai da lista quando alguém toca em "Concluída". Atrasar não apaga.
+   Faxina de esquecidas: 24 h depois do horário (sem hora: 48 h depois de criada). */
+var HORA = 60 * 60 * 1000, TROCA_LIMPA = 24 * HORA, TROCA_SEM_HORA = 48 * HORA, TROCA_VIRA = 6 * HORA;
 function cleanTroca(x, id){
   x = x && typeof x === 'object' ? x : {};
   var n = Math.floor(+x.n);
   return { id: String(id || x.id || '').replace(/[^\w-]/g, '').slice(0, 40), n: n > 0 && n < 1e6 ? n : 0,
     q: cStr(x.q, 20), h: cInt(x.h, 0, 9e15), by: cStr(x.by, LIM.who), c: cInt(x.c, 0, 9e15) };
 }
-/* "06:35" vira hoje às 06:35; se esse horário já passou há mais de 1 hora, é a troca de amanhã */
+/* "06:35" vira hoje às 06:35. Só vira amanhã se esse horário passou há mais de 6 horas
+   (ex.: às 23:00 alguém lança a troca das 01:00). Atrasada de hoje continua sendo de hoje. */
 function horaTroca(v, agora){
   var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || '')); if (!m || +m[1] > 23 || +m[2] > 59) return 0;
   var d = new Date(agora); d.setHours(+m[1], +m[2], 0, 0);
-  if (d.getTime() < agora - TROCA_JANELA) d.setDate(d.getDate() + 1);
+  if (d.getTime() < agora - TROCA_VIRA) d.setDate(d.getDate() + 1);
   return d.getTime();
 }
-/* continua na lista até 1 hora depois do horário; sem hora, por 24 horas */
-function trocaViva(t, agora){ return t.n > 0 && (t.h ? t.h > agora - TROCA_JANELA : t.c > agora - TROCA_SEM_HORA); }
+function trocaViva(t, agora){ return t.n > 0 && (t.h ? t.h > agora - TROCA_LIMPA : t.c > agora - TROCA_SEM_HORA); }
 function ordemTrocas(a, b){ return (a.h || 9e15) - (b.h || 9e15) || a.c - b.c; }
 /* garras daquele molde */
 function garrasDoMolde(n){ return D.filter(function(m){ return m.n.indexOf(n) >= 0; }); }
 function quandoTroca(t, agora){
   if (!t.h) return { hora: '—', rel: 'sem hora' };
-  var d = new Date(t.h), min = Math.round((t.h - agora) / 60000), hj = new Date(agora);
-  var amanha = d.getDate() !== hj.getDate();
-  var rel = min < -1 ? 'há ' + (-min) + ' min' : min <= 1 ? 'agora' : min < 60 ? 'em ' + min + ' min' : 'em ' + Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '');
-  return { hora: (amanha ? 'amanhã ' : '') + hm(d), rel: rel, atraso: min < -1 };
+  var d = new Date(t.h), min = Math.round((t.h - agora) / 60000);
+  /* dia da troca comparado com hoje: amanhã, ontem ou hoje (sem palavra) */
+  var dia = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(new Date(agora).getFullYear(), new Date(agora).getMonth(), new Date(agora).getDate())) / 864e5);
+  var dur = function(x){ return x < 60 ? x + ' min' : Math.floor(x / 60) + ' h' + (x % 60 ? ' ' + String(x % 60).padStart(2, '0') : ''); };
+  var rel = min < -1 ? 'há ' + dur(-min) : min <= 1 ? 'agora' : 'em ' + dur(min);
+  return { hora: (dia === 1 ? 'amanhã ' : dia === -1 ? 'ontem ' : '') + hm(d), rel: rel, atraso: min < -1 };
 }
 
 /* ---- esteiras ----
@@ -1175,8 +1233,9 @@ function addTroca(t){
 function editTroca(t){
   if (!CLOUD){ TR = TR.map(function(x){ return x.id === t.id ? t : x; }); salvarTrocasLocais(); updateTrocas(); return; }
   if (!db) return;
-  db.collection('trocas').doc(t.id).set({ n: t.n, q: t.q, h: t.h, by: t.by, c: t.c }).catch(function(er){
-    toast(er && er.code === 'permission-denied' ? 'Sem permissão para editar trocas.' : 'Não foi possível salvar a alteração.');
+  /* update (e não set): se outro celular concluiu a troca nesse meio tempo, ela não volta para a lista */
+  db.collection('trocas').doc(t.id).update({ n: t.n, q: t.q, h: t.h, by: t.by, c: t.c }).catch(function(er){
+    toast(er && er.code === 'not-found' ? 'Essa troca já foi concluída em outro celular.' : er && er.code === 'permission-denied' ? 'Sem permissão para editar trocas.' : 'Não foi possível salvar a alteração.');
   });
 }
 /* avaliação da troca: soma 1 direto no servidor (não passa pelo push, para não contar duas vezes) */
@@ -2500,16 +2559,18 @@ var CHECK = '<svg class="tck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5
 var trSaindo = {};
 function trocaCard(t, agora){
   var l = linhaGarra(t), q = quandoTroca(t, agora), g = l.g, prox = t === trProx;
-  var pos = g ? (g.s ? 'Prateleira ' + g.s + ' · Andar ' + g.a + ' · ' + g.p + 'ª' : 'Sem lugar na prateleira') : '';
+  /* o que se procura de relance: hora, máquina e onde a garra está (prateleira, andar, posição) */
+  var loc = !g ? '<span class="tk loc none"><small>Garra</small><b>Sem garra cadastrada</b></span>'
+    : !g.s ? '<span class="tk loc none"><small>Garra</small><b>Sem lugar na prateleira</b></span>'
+    : '<span class="tk loc"><span class="tc"><small>Prateleira</small><b>' + g.s + '</b></span><span class="tc"><small>Andar</small><b>' + esc(g.a) + '</b></span><span class="tc"><small>Posição</small><b>' + g.p + 'ª</b></span></span>';
+  var fala = 'Máquina ' + t.q + ', molde ' + t.n + (g && g.s ? ', garra na prateleira ' + g.s + ', andar ' + g.a + ', posição ' + g.p : '') + (t.h ? ', às ' + hm(new Date(t.h)) : '');
   return '<div class="tcard' + (q.atraso ? ' late' : '') + (prox ? ' next' : '') + (t.id === trEditId ? ' editing' : '') + '" data-tc="' + esc(t.id) + '">' +
-    '<button type="button" class="tgo"' + (g ? ' data-g="' + g.i + '" aria-label="Ver a garra do molde ' + t.n + ' na prateleira"' : ' disabled') + '>' +
-      (g && dificuldade(g) ? difPill(g) : '') +
-      (t.h ? '<span class="tt"><time>' + esc(q.hora) + '</time><span class="trel">' + esc(q.atraso ? 'atrasada · ' + q.rel : q.rel) + '</span></span>' : '') +
-      '<span class="tq">Máquina ' + esc(t.q) + '</span>' +
-      '<span class="tm">Molde ' + t.n + (g ? ' · <span class="tn">' + esc(g.d.toLowerCase()) + '</span>' : '') + '</span>' +
-      (g ? '<span class="tloc">' + eico('prat') + '<span>' + esc(pos) + '</span></span>' : '<span class="tloc none">Sem garra cadastrada para esse molde</span>') +
+    '<button type="button" class="tgo"' + (g ? ' data-g="' + g.i + '"' : ' disabled') + ' aria-label="' + esc(fala + (g ? '. Ver a garra na prateleira' : '')) + '">' +
+      '<span class="ttop"><span class="thr">' + (t.h ? '<time>' + esc(q.hora) + '</time><span class="trel">' + esc(q.atraso ? 'atrasada · ' + q.rel : q.rel) + '</span>' : '<span class="trel sem">Sem horário</span>') + '</span>' +
+        '<span class="tmaq' + (t.q.length > 5 ? ' long' : '') + '"><small>Máquina</small><b>' + esc(t.q) + '</b></span></span>' +
+      '<span class="tkeys">' + loc + '</span>' +
+      '<span class="tm"><span class="tmt">Molde ' + t.n + (g ? ' · <span class="tn">' + esc(g.d.toLowerCase()) + '</span>' : '') + '</span>' + (g && dificuldade(g) ? difPill(g) : '') + (g ? '<i class="tchev" aria-hidden="true">›</i>' : '') + '</span>' +
       (g && g.st ? '<span class="tx' + (g.st === 'r' ? ' r' : '') + '"><i class="mini' + (g.st === 'r' ? ' r' : '') + '" aria-hidden="true">!</i>' + esc(g.st === 'r' ? 'Garra com problema · não usar' : 'Garra com atenção') + '</span>' : '') +
-      (g ? '<i class="tchev" aria-hidden="true">›</i>' : '') +
     '</button>' +
     '<div class="tacts"><button type="button" class="tedb" data-ed="' + esc(t.id) + '">Editar</button>' +
     '<button type="button" class="tok" data-t="' + esc(t.id) + '" aria-label="Marcar a troca da máquina ' + esc(t.q) + ' como concluída">' + CHECK + '<span>Concluída</span></button></div></div>';
@@ -2572,6 +2633,7 @@ $('tf').addEventListener('submit', function(e){
   if (!(n > 0 && n < 1e6)){ fail($('tErr'), $('tg'), 'Digite o número do molde.'); $('tN').focus(); return; }
   if (!q){ fail($('tErr'), $('tg'), 'Digite o número da máquina.'); $('tQ').focus(); return; }
   var h = horaTroca($('tH').value, agora);
+  if (trEditId){ var orig = TR.filter(function(t){ return t.id === trEditId; })[0]; if (orig && orig.h && $('tH').value === hm(new Date(orig.h))) h = orig.h; }
   var igual = trocasVivas().some(function(t){ return t.id !== trEditId && t.n === n && t.q === q && t.h === h; });
   if (igual){ fail($('tErr'), $('tg'), 'Essa troca já está na lista.'); return; }
   if (document.activeElement) document.activeElement.blur();
