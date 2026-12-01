@@ -636,6 +636,12 @@ html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not
 .ecm span{min-width:0}
 .estat{grid-template-columns:repeat(3,minmax(0,1fr))}
 
+/* compartilhar a lista: logo acima dela, largura toda */
+.tshare{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin:18px 0 4px;border:0;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent);font:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:transform 90ms ease-out,opacity .2s}
+.tshare:active{transform:scale(.98)}
+.tshare:disabled{opacity:.6}
+.tshare svg{flex:none}
+
 </style>
 </head>
 <body>
@@ -2148,6 +2154,122 @@ $('alertBtn').addEventListener('click', function(){ closeSheets(); drawAlerts();
 var EICO = {"prat": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"1.6\"/><path d=\"M4 9.2h16M4 14.8h16\"/><rect x=\"6.6\" y=\"5.6\" width=\"3.4\" height=\"2.6\" rx=\".6\"/><rect x=\"11.4\" y=\"11.2\" width=\"3.4\" height=\"2.6\" rx=\".6\"/><rect x=\"7.8\" y=\"16.8\" width=\"3.4\" height=\"2.6\" rx=\".6\"/>", "garra": "<path d=\"M3.5 4h17\"/><rect class=\"fi\" x=\"8.5\" y=\"2.2\" width=\"7\" height=\"4.2\" rx=\"1.3\"/><path d=\"M12 6.4v4.4\"/><rect class=\"fi\" x=\"7.5\" y=\"10.8\" width=\"9\" height=\"2.6\" rx=\"1\"/><path d=\"M9 13.4v3.2c0 1.3.6 2.4 1.6 3.1\"/><path d=\"M15 13.4v3.2c0 1.3-.6 2.4-1.6 3.1\"/>", "esteira": "<rect class=\"fi\" x=\"9\" y=\"4.5\" width=\"6\" height=\"5\" rx=\"1.2\"/><rect class=\"fi\" x=\"2.5\" y=\"10.5\" width=\"19\" height=\"5.6\" rx=\"2.8\"/><circle class=\"hole\" cx=\"5.4\" cy=\"13.3\" r=\"1\"/><circle class=\"hole\" cx=\"18.6\" cy=\"13.3\" r=\"1\"/><path d=\"M6.5 16.1v4M17.5 16.1v4\"/>", "caixa": "<rect x=\"3.5\" y=\"4\" width=\"17\" height=\"4.5\" rx=\"1.2\"/><path d=\"M5 8.5v9.2c0 .7.6 1.3 1.3 1.3h11.4c.7 0 1.3-.6 1.3-1.3V8.5\"/><path d=\"M10 12.5h4\"/>", "chave": "<path d=\"M14.7 6.3a4.2 4.2 0 0 0-5.6 5.3L3.8 16.9a1.6 1.6 0 0 0 2.3 2.3l5.3-5.3a4.2 4.2 0 0 0 5.3-5.6l-2.6 2.6-2.2-.4-.4-2.2z\"/>", "relogio": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>", "ps": "<rect x=\"8\" y=\"3\" width=\"8\" height=\"3.4\" rx=\"1.2\"/><path d=\"M10 6.4v11l2 2.6 2-2.6v-11\"/><path d=\"M10 9.6l4 1.4M10 12.6l4 1.4M10 15.6l4 1.2\"/>", "nl": "<path d=\"M12 3.5v7.5\"/><path d=\"M7.2 6.6a7.5 7.5 0 1 0 9.6 0\"/>", "rs": "<path d=\"M8.5 3.5h7\"/><path d=\"M12 3.5v3.2\"/><path d=\"M9.2 6.7h5.6\"/><circle cx=\"12\" cy=\"14.5\" r=\"5.5\"/><circle cx=\"12\" cy=\"14.5\" r=\"1.6\"/>", "pf": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M10 4v3h4V4M20 10h-3v4h3M14 20v-3h-4v3M4 14h3v-4H4\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/>", "o": "<circle cx=\"6\" cy=\"12\" r=\"1.3\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\"/><circle cx=\"18\" cy=\"12\" r=\"1.3\"/>", "pa": "<rect x=\"8\" y=\"3\" width=\"8\" height=\"3.4\" rx=\"1.2\"/><path d=\"M10 6.4v11l2 2.6 2-2.6v-11\"/><path d=\"M10 9.6l4 1.4M10 12.6l4 1.4M10 15.6l4 1.2\"/>", "po": "<path d=\"M12 3.2l7.6 4.4v8.8L12 20.8l-7.6-4.4V7.6z\"/><circle cx=\"12\" cy=\"12\" r=\"3.2\"/>", "ca": "<path d=\"M5 4.5h4.2v10.3h10.3V19H6.2A1.2 1.2 0 0 1 5 17.8z\"/><circle cx=\"7.1\" cy=\"9\" r=\"1\"/><circle cx=\"14.5\" cy=\"16.9\" r=\"1\"/>", "ro": "<path d=\"M8.5 3.5h7\"/><path d=\"M12 3.5v3.2\"/><path d=\"M9.2 6.7h5.6\"/><circle cx=\"12\" cy=\"14.5\" r=\"5.5\"/><circle cx=\"12\" cy=\"14.5\" r=\"1.6\"/>", "pe": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M10 4v3h4V4M20 10h-3v4h3M14 20v-3h-4v3M4 14h3v-4H4\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/>", "lo": "<rect x=\"2.5\" y=\"8.5\" width=\"19\" height=\"7\" rx=\"3.5\"/><circle cx=\"6\" cy=\"12\" r=\"1.2\"/><circle cx=\"18\" cy=\"12\" r=\"1.2\"/><path d=\"M9.5 8.5h5\"/>", "ou": "<circle cx=\"6\" cy=\"12\" r=\"1.3\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\"/><circle cx=\"18\" cy=\"12\" r=\"1.3\"/>"};
 function eico(k, cls){ return '<svg class="' + (cls || 'eico') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (EICO[k] || '') + '</svg>'; }
 
+
+/* ===================== COMPARTILHAR A LISTA DE TROCAS =====================
+   Desenha uma imagem só com a lista (sem formulário, sem botões, sem barra do celular),
+   do tamanho que precisar para caber todas as trocas, e abre o compartilhar do celular. */
+var SHARE_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+var DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+function imagemTrocas(){
+  var agora = Date.now(), vivas = trocasVivas();
+  var atr = [], prox = [], sem = [];
+  vivas.forEach(function(t){ if (!t.h) sem.push(t); else if (quandoTroca(t, agora).atraso) atr.push(t); else prox.push(t); });
+  var secoes = [['Atrasadas', atr, 'late'], ['Próximas', prox, ''], ['Sem horário', sem, '']].filter(function(s){ return s[1].length; });
+  var proxima = prox[0] || null;
+  var W = 360, S = 3, M = 16, CW = W - 2 * M, P = 14;
+  var FONTE = '-apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif';
+  var COR = { fundo: '#f2f2f7', card: '#ffffff', tinta: '#1c1c1e', apaga: '#6e6e73', linha: '#e5e5ea', azul: '#1f6fe0', azulFundo: '#e8f0fc', laranja: '#b25e00', laranjaBorda: '#f5a524', vermelho: '#c4262c', caixa: '#f2f2f7' };
+  /* altura de cada cartão: hora + bloco de lugar + linha do molde (+ aviso de problema) */
+  var alt = function(t){ var g = linhaGarra(t).g; return P + 44 + 10 + 56 + 10 + 18 + (g && g.st ? 24 : 0) + P; };
+  var H = 20 + 30 + 20 + 14;
+  secoes.forEach(function(s){ H += 30; s[1].forEach(function(t){ H += alt(t) + 10; }); });
+  H += 26;
+  var c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+  var x = c.getContext('2d'); x.scale(S, S); x.textBaseline = 'alphabetic';
+  var f = function(peso, tam){ x.font = peso + ' ' + tam + 'px ' + FONTE; };
+  var corta = function(txt, max){ if (x.measureText(txt).width <= max) return txt; while (txt.length > 1 && x.measureText(txt + '…').width > max) txt = txt.slice(0, -1); return txt + '…'; };
+  var ret = function(rx, ry, rw, rh, r){ x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + rw, ry, rx + rw, ry + rh, r); x.arcTo(rx + rw, ry + rh, rx, ry + rh, r); x.arcTo(rx, ry + rh, rx, ry, r); x.arcTo(rx, ry, rx + rw, ry, r); x.closePath(); };
+  x.fillStyle = COR.fundo; x.fillRect(0, 0, W, H);
+  var d = new Date(agora), y = 20;
+  f('700', 26); x.fillStyle = COR.tinta; x.fillText('Próximas trocas', M, y + 24);
+  f('500', 13); x.fillStyle = COR.apaga;
+  x.fillText(DIAS[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' · ' + hm(d) + ' · ' + vivas.length + (vivas.length === 1 ? ' troca' : ' trocas'), M, y + 44);
+  y += 64;
+  var desenhadas = 0;
+  secoes.forEach(function(s){
+    y += 10; f('600', 12); x.fillStyle = s[2] === 'late' ? COR.laranja : COR.apaga;
+    x.fillText((s[0] + ' · ' + s[1].length).toUpperCase(), M + 4, y + 10); y += 20;
+    s[1].forEach(function(t){
+      var l = linhaGarra(t), g = l.g, q = quandoTroca(t, agora), h = alt(t), late = s[2] === 'late', nx = t === proxima;
+      ret(M, y, CW, h, 16); x.fillStyle = COR.card; x.fill();
+      x.lineWidth = late || nx ? 1.5 : 1; x.strokeStyle = late ? COR.laranjaBorda : nx ? '#8fb4ee' : COR.linha; x.stroke();
+      var cx = M + P, cy = y + P, iw = CW - 2 * P;
+      /* hora e máquina */
+      f('700', 24); x.fillStyle = COR.tinta; x.textAlign = 'left';
+      var hora = t.h ? q.hora : 'Sem horário';
+      if (!t.h){ f('600', 17); x.fillStyle = COR.apaga; }
+      x.fillText(corta(hora, iw * .58), cx, cy + 22);
+      if (t.h){ f('600', 13); x.fillStyle = late ? COR.laranja : COR.azul; x.fillText(q.atraso ? 'atrasada · ' + q.rel : q.rel, cx, cy + 40); }
+      x.textAlign = 'right'; f('600', 12); x.fillStyle = COR.apaga; x.fillText('Máquina', cx + iw, cy + 12);
+      f('700', t.q.length > 5 ? 18 : 24); x.fillStyle = COR.tinta; x.fillText(corta(t.q, iw * .4), cx + iw, cy + 38); x.textAlign = 'left';
+      cy += 44 + 10;
+      /* onde está a garra */
+      ret(cx, cy, iw, 56, 12);
+      if (g && g.s){
+        x.fillStyle = COR.azulFundo; x.fill();
+        x.fillStyle = '#c9daf6'; x.fillRect(cx + iw / 2, cy, 1, 56);
+        [['Prateleira', String(g.s)], ['Andar', g.a]].forEach(function(v, i){
+          var vx = cx + 12 + i * iw / 2;
+          f('600', 12); x.fillStyle = '#4a78c2'; x.fillText(v[0], vx, cy + 18);
+          f('700', 26); x.fillStyle = COR.azul; x.fillText(v[1], vx, cy + 46);
+        });
+      } else {
+        x.fillStyle = COR.caixa; x.fill();
+        f('600', 12); x.fillStyle = COR.apaga; x.fillText('Garra', cx + 12, cy + 20);
+        f('600', 15); x.fillText(g ? 'Sem lugar na prateleira' : 'Sem garra cadastrada', cx + 12, cy + 41);
+      }
+      cy += 56 + 10;
+      /* molde e nome; dificuldade à direita */
+      var dif = g ? dificuldade(g) : null, larguraDif = 0;
+      if (dif){
+        f('700', 12); var tw = x.measureText(dif.nome).width; larguraDif = tw + 34;
+        var px = cx + iw - larguraDif;
+        ret(px, cy - 1, larguraDif, 20, 10); x.fillStyle = dif.k === 'm' ? COR.tinta : '#e9e9ee'; x.fill();
+        var bc = dif.k === 'm' ? '#ffffff' : COR.tinta, nivel = dif.k === 'f' ? 1 : dif.k === 'd' ? 2 : 3;
+        for (var i = 0; i < 3; i++){ x.globalAlpha = i < nivel ? 1 : .25; x.fillStyle = bc; x.fillRect(px + 9 + i * 5, cy + 14 - (4 + i * 4), 3, 4 + i * 4); }
+        x.globalAlpha = 1; x.fillStyle = bc; x.fillText(dif.nome, px + 26, cy + 13);
+      }
+      f('400', 14); x.fillStyle = COR.apaga;
+      x.fillText(corta('Molde ' + t.n + (g ? ' · ' + g.d.toLowerCase().replace(/(^|\s)\S/g, function(a){ return a.toUpperCase(); }) : ''), iw - (larguraDif ? larguraDif + 8 : 0)), cx, cy + 13);
+      cy += 18;
+      if (g && g.st){
+        var r = g.st === 'r';
+        ret(cx, cy + 8, 16, 16, 4); x.fillStyle = r ? '#e5484d' : '#f5a524'; x.fill();
+        f('800', 11); x.fillStyle = r ? '#fff' : '#3d2a00'; x.textAlign = 'center'; x.fillText('!', cx + 8, cy + 20); x.textAlign = 'left';
+        f('600', 14); x.fillStyle = r ? COR.vermelho : COR.laranja; x.fillText(r ? 'Garra com problema · não usar' : 'Garra com atenção', cx + 22, cy + 21);
+      }
+      y += h + 10; desenhadas++;
+    });
+  });
+  f('500', 11); x.fillStyle = '#aeaeb2'; x.textAlign = 'center'; x.fillText('App Garras · setor de injeção', W / 2, H - 10); x.textAlign = 'left';
+  window.__img = { w: c.width, h: c.height, n: desenhadas };
+  return c;
+}
+
+function nomeImagem(){ var d = new Date(); return 'trocas-' + String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + hm(d).replace(':', 'h') + '.png'; }
+
+function compartilharTrocas(b){
+  if (!trocasVivas().length || b.disabled) return;
+  b.disabled = true; var txt = b.querySelector('span'), antes = txt.textContent; txt.textContent = 'Gerando imagem…';
+  var fim = function(){ b.disabled = false; txt.textContent = antes; };
+  var c = imagemTrocas();
+  c.toBlob(function(blob){
+    if (!blob){ fim(); toast('Não foi possível gerar a imagem.'); return; }
+    var arq = null; try { arq = new File([blob], nomeImagem(), { type: 'image/png' }); } catch (e) {}
+    /* celular: abre o compartilhar (WhatsApp, etc.). Sem isso: baixa a imagem */
+    if (arq && navigator.canShare && navigator.canShare({ files: [arq] })){
+      navigator.share({ files: [arq], title: 'Próximas trocas' }).then(fim, function(er){ fim(); if (er && er.name !== 'AbortError') baixar(blob); });
+    } else { baixar(blob); fim(); }
+  }, 'image/png');
+}
+function baixar(blob){
+  var u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = nomeImagem(); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(u); }, 4000);
+  toast('Imagem salva. Envie pelo WhatsApp.');
+}
+
 /* ===================== DIFICULDADE DA TROCA ===================== */
 /* medidor de 1 a 3 barras, como o sinal do celular. Cor neutra: verde/laranja/vermelho já são defeito na garra */
 function barras(k){ return '<i class="bars ' + (k === 'f' ? 'lv1' : k === 'd' ? 'lv2' : 'lv3') + '" aria-hidden="true"><b></b><b></b><b></b></i>'; }
@@ -2607,7 +2729,7 @@ function drawTrocas(){
   vivas.forEach(function(t){ if (!t.h) sem.push(t); else if (quandoTroca(t, agora).atraso) atr.push(t); else prox.push(t); });
   trProx = prox[0] || null;
   var sec = function(nome, l, cls){ return l.length ? '<h5 class="tsec' + (cls ? ' ' + cls : '') + '">' + nome + ' · ' + l.length + '</h5>' + l.map(function(t){ return trocaCard(t, agora); }).join('') : ''; };
-  $('tList').innerHTML = sec('Atrasadas', atr, 'late') + sec('Próximas', prox) + sec('Sem horário', sem);
+  $('tList').innerHTML = '<button type="button" class="tshare" id="tShare">' + SHARE_IC + '<span>Compartilhar lista</span></button>' + sec('Atrasadas', atr, 'late') + sec('Próximas', prox) + sec('Sem horário', sem);
 }
 
 /* enquanto digita o molde, já mostra onde está a garra */
@@ -2700,6 +2822,7 @@ function concluirTroca(b){
 }
 
 $('tList').addEventListener('click', function(e){
+  var sh = e.target.closest('#tShare'); if (sh){ compartilharTrocas(sh); return; }
   var ok = e.target.closest('[data-t]');
   if (ok){ concluirTroca(ok); return; }
   var edb = e.target.closest('[data-ed]');
