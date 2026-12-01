@@ -622,6 +622,20 @@ body:not(.te) #eAdd{display:none}
 .tgo .tm .dpill{position:static;flex:none;padding:3px 9px 3px 8px;font-size:12px}
 .tgo .tchev{position:static;transform:none;flex:none}
 
+/* v26: tela cheia aberta cobre e trava a página de trás (arrastar nunca mostra as prateleiras) */
+.modal{overscroll-behavior:contain}
+html.tampa,html.tampa body{overflow:hidden;overscroll-behavior:none}
+html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not(svg){visibility:hidden}
+/* localização em dois blocos: Prateleira e Andar */
+.tk.loc{grid-template-columns:repeat(2,1fr)}
+
+/* nome de máquina longo nunca alarga o cartão nem empurra a grade para fora da tela */
+.egrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ec{min-width:0}
+.ecm{min-width:0;max-width:100%;overflow:hidden}
+.ecm span{min-width:0}
+.estat{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 </style>
 </head>
 <body>
@@ -753,7 +767,6 @@ body:not(.te) #eAdd{display:none}
       <label for="fS">Prateleira<select id="fS"></select></label>
       <label for="fA">Andar<select id="fA"></select></label>
       <label for="fP">Posição<select id="fP"></select></label>
-      <label for="fT">Material<select id="fT"><option value="w">Plástico branco</option><option value="a">Alumínio</option></select></label>
     </div>
     <p class="help">A posição conta da esquerda para a direita, olhando a prateleira de frente.</p>
   </form>
@@ -1122,7 +1135,7 @@ function pecasTexto(qt, outra){
     return qt[k] + ' ' + nome;
   }).join(', ');
 }
-function estMaq(e){ return e.q ? 'Máq. ' + e.q : 'Guardada'; }
+function estMaq(e){ return e.q ? 'Máquina ' + e.q : 'Guardada'; }
 
 /* GAVETA DADOS: memória do celular e sincronização com o Firebase. */
 
@@ -1568,7 +1581,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function()
 
 function plateHtml(m, n){
   var pills = m.n.length ? m.n.map(function(x){ return '<span class="pill">' + x + '</span>'; }).join('') : '<span class="pill sn">S/N</span>';
-  return '<button type="button" class="plate ' + m.t + (m.st ? ' st-' + m.st : '') + '" data-i="' + m.i + '" aria-label="Garra ' + esc(label(m)) + ', ' + esc(m.d) + ', andar ' + m.a + ', posição ' + m.p + (m.st ? ', ' + stTitle(m).toLowerCase() : '') + '">' +
+  return '<button type="button" class="plate w' + (m.st ? ' st-' + m.st : '') + '" data-i="' + m.i + '" aria-label="Garra ' + esc(label(m)) + ', ' + esc(m.d) + ', andar ' + m.a + (m.st ? ', ' + stTitle(m).toLowerCase() : '') + '">' +
     flagHtml(m) + '<span class="tube"></span><span class="body"><i class="cup"></i><i class="cup"></i><i class="cup"></i><i class="cup"></i>' + pills + '</span></button>';
 }
 
@@ -1679,7 +1692,7 @@ function open(m){
   $('sSame').textContent = m.n.length > 1 ? 'Uma garra só, para os dois moldes.' : '';
   var total = D.filter(function(x){ return x.s === m.s && x.a === m.a; }).length;
   $('sChips').innerHTML = m.s
-    ? '<div class="chip"><b>Prateleira</b><span>' + m.s + '</span></div><div class="chip"><b>Andar</b><span>' + m.a + '</span></div><div class="chip"><b>Posição</b><span>' + m.p + 'ª</span><small>de ' + total + ', da esquerda</small></div>'
+    ? '<div class="chip"><b>Prateleira</b><span>' + m.s + '</span></div><div class="chip"><b>Andar</b><span>' + m.a + '</span></div>'
     : '<div class="chip"><b>Lugar</b><span>Sem lugar definido</span></div>';
   var sc = $('sStat'), age = Date.now() - (m.sa || 0);
   if (m.st){
@@ -1997,7 +2010,7 @@ function openForm(m){
   closeSheets(); editing = m || null;
   $('fTitle').textContent = m ? 'Editar garra' : 'Nova garra';
   $('fN1').value = m && m.n[0] ? m.n[0] : ''; $('fN2').value = m && m.n[1] ? m.n[1] : '';
-  $('fD').value = m ? m.d : ''; $('fT').value = m ? m.t : 'w'; clearErr($('fErr'), $('g1'));
+  $('fD').value = m ? m.d : ''; clearErr($('fErr'), $('g1'));
   var h = '';
   SH.forEach(function(k){ h += '<option value="' + k + '">' + k + '</option>'; });
   fS.innerHTML = h + '<option value="0">Sem lugar</option>';
@@ -2005,10 +2018,10 @@ function openForm(m){
   fA.innerHTML = 'ABCDEF'.split('').map(function(a){ return '<option>' + a + '</option>'; }).join('');
   fA.value = m && m.a ? m.a : 'A';
   fillPos();
-  $('form').classList.add('open'); $('form').setAttribute('aria-hidden', 'false'); $('form').scrollTop = 0;
+  $('form').classList.add('open'); $('form').setAttribute('aria-hidden', 'false'); $('form').scrollTop = 0; tampa();
 }
 
-function closeForm(){ $('form').classList.remove('open'); $('form').setAttribute('aria-hidden', 'true'); editing = null; if (document.activeElement) document.activeElement.blur(); }
+function closeForm(){ $('form').classList.remove('open'); $('form').setAttribute('aria-hidden', 'true'); editing = null; if (document.activeElement) document.activeElement.blur(); tampa(); }
 
 fS.addEventListener('change', fillPos); fA.addEventListener('change', fillPos);
 
@@ -2035,7 +2048,7 @@ $('f').addEventListener('submit', function(e){
   var m = editing || { id: key && !byId(key) ? key : 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
   var was = editing ? { n: label(m), d: m.d, w: where(m), p: m.p, t: m.t } : null;
   if (!editing) D.push(m);
-  m.n = [n1, n2].filter(Boolean); m.d = d; m.t = $('fT').value;
+  m.n = [n1, n2].filter(Boolean); m.d = d; m.t = 'w';
   m.s = +fS.value; m.a = m.s ? fA.value : ''; m.p = m.s ? +fP.value - 0.5 : 0;
   renum();
   if (!was) log('add', m, where(m));
@@ -2045,7 +2058,6 @@ $('f').addEventListener('submit', function(e){
     if (was.d !== m.d) ch.push('nome: ' + was.d.toLowerCase() + ' → ' + m.d.toLowerCase());
     if (was.w !== where(m)) ch.push('lugar: ' + was.w + ' → ' + where(m));
     else if (was.p !== m.p) ch.push('posição: ' + was.p + 'ª → ' + m.p + 'ª (' + where(m) + ')');
-    if (was.t !== m.t) ch.push('material: ' + (m.t === 'a' ? 'alumínio' : 'plástico branco'));
     if (ch.length) log('edit', m, ch.join('; '));
   }
   save(); closeForm();
@@ -2086,9 +2098,19 @@ function statusHtml(m){
     (m.ob ? '<p>' + esc(m.ob) + '</p>' : '');
 }
 
-function openModal(id){ var e = $(id); e.classList.add('open'); e.setAttribute('aria-hidden', 'false'); e.scrollTop = 0; }
+/* Tela cheia aberta = só ela existe. Depois que ela termina de subir, a página de trás some e trava,
+   então arrastar o dedo (para cima ou para baixo) nunca mostra as prateleiras atrás.
+   Ao fechar, a página volta antes da descida, para a animação mostrar o que está embaixo. */
+var tampaT = 0;
+function algumaTela(){ return !!document.querySelector('.modal.open'); }
+function tampa(){
+  clearTimeout(tampaT);
+  if (algumaTela()) tampaT = setTimeout(function(){ if (algumaTela()) document.documentElement.classList.add('tampa'); }, 420);
+  else document.documentElement.classList.remove('tampa');
+}
+function openModal(id){ var e = $(id); e.classList.add('open'); e.setAttribute('aria-hidden', 'false'); e.scrollTop = 0; tampa(); }
 
-function closeModal(id){ var e = $(id); e.classList.remove('open'); e.setAttribute('aria-hidden', 'true'); if (document.activeElement) document.activeElement.blur(); }
+function closeModal(id){ var e = $(id); e.classList.remove('open'); e.setAttribute('aria-hidden', 'true'); if (document.activeElement) document.activeElement.blur(); tampa(); }
 
 /* aviso no topo: quantas garras precisam de reparo */
 function updateAlert(){
@@ -2224,14 +2246,14 @@ function eCard(e){
   return '<button type="button" class="ec' + (e.st ? ' ' + e.st : '') + (e.q ? ' in' : '') + '" data-e="' + esc(e.id) + '" aria-label="Esteira ' + e.n + ', ' + esc(e.q ? 'na máquina ' + e.q : 'guardada') + (est ? ', ' + est.toLowerCase() : '') + '">' +
     '<span class="conv">' + ESTEIRA_ARTE + '<span class="placa"><small>ESTEIRA</small><b>' + e.n + '</b></span></span>' +
     (est ? '<i class="esel ' + e.st + '" aria-hidden="true">!</i>' : '') +
-    '<span class="ecm">' + eico(e.q ? 'garra' : 'caixa') + '<span>' + esc(e.q ? 'Máq. ' + e.q : 'Guardada') + '</span></span>' +
+    '<span class="ecm">' + (e.q ? '' : eico('caixa')) + '<span>' + esc(e.q ? 'Máquina ' + e.q : 'Guardada') + '</span></span>' +
     (est ? '<span class="ecs">' + est + '</span>' : '') + '</button>';
 }
 
 /* filtro pelos números do topo: tocar de novo tira o filtro */
 var eFil = '';
 var EFIL = {
-  maq: { t: 'Em máquina', i: 'garra', f: function(e){ return !!e.q; } },
+  maq: { t: 'Em máquina', i: 'esteira', f: function(e){ return !!e.q; } },
   gua: { t: 'Guardadas', i: 'caixa', f: function(e){ return !e.q; } },
   rep: { t: 'Reparo', i: 'chave', f: function(e){ return !!e.st; } }
 };
@@ -2349,7 +2371,7 @@ function openEst(e, quieto){
     sc.innerHTML = estStatusHtml(e) + '<small>Reportado por <b>' + esc(e.sb || 'Sem nome') + '</b> · ' + when(e.sa) + '</small>' +
       '<div class="acts"><button type="button" id="eFix" class="ok">Consertada</button><button type="button" id="eRepE">Editar aviso</button></div>';
   } else { sc.hidden = true; sc.innerHTML = ''; }
-  $('eWhere').innerHTML = '<span class="eti ' + (e.q ? 'b' : 'g') + '">' + eico(e.q ? 'garra' : 'caixa') + '</span><span class="erx"><small>Onde está</small><b>' + esc(e.q ? 'Máquina ' + e.q : 'Guardada') + '</b></span><i>' + (e.q ? 'Mudar' : 'Colocar') + ' ›</i>';
+  $('eWhere').innerHTML = '<span class="eti ' + (e.q ? 'b' : 'g') + '">' + eico(e.q ? 'esteira' : 'caixa') + '</span><span class="erx"><small>Onde está</small><b>' + esc(e.q ? 'Máquina ' + e.q : 'Guardada') + '</b></span><i>' + (e.q ? 'Mudar' : 'Colocar') + ' ›</i>';
   $('eQuick').hidden = !!e.st;
   $('eQPick').innerHTML = Object.keys(EPR).map(function(k){ return '<button type="button" data-k="' + k + '">' + eico(k) + EPR[k] + '</button>'; }).join('');
   var lb = $('eLast'); lb.hidden = !e.at;
@@ -2535,7 +2557,7 @@ function trocasVivas(){ var t = Date.now(); return TR.filter(function(x){ return
 
 function linhaGarra(t){
   var g = garrasDoMolde(t.n)[0];
-  return { g: g || null, w: g ? where(g) + (g.s ? ' · ' + g.p + 'ª' : '') : 'sem garra' };
+  return { g: g || null, w: g ? where(g) : 'sem garra' };
 }
 
 function updateTrocas(){
@@ -2562,8 +2584,8 @@ function trocaCard(t, agora){
   /* o que se procura de relance: hora, máquina e onde a garra está (prateleira, andar, posição) */
   var loc = !g ? '<span class="tk loc none"><small>Garra</small><b>Sem garra cadastrada</b></span>'
     : !g.s ? '<span class="tk loc none"><small>Garra</small><b>Sem lugar na prateleira</b></span>'
-    : '<span class="tk loc"><span class="tc"><small>Prateleira</small><b>' + g.s + '</b></span><span class="tc"><small>Andar</small><b>' + esc(g.a) + '</b></span><span class="tc"><small>Posição</small><b>' + g.p + 'ª</b></span></span>';
-  var fala = 'Máquina ' + t.q + ', molde ' + t.n + (g && g.s ? ', garra na prateleira ' + g.s + ', andar ' + g.a + ', posição ' + g.p : '') + (t.h ? ', às ' + hm(new Date(t.h)) : '');
+    : '<span class="tk loc"><span class="tc"><small>Prateleira</small><b>' + g.s + '</b></span><span class="tc"><small>Andar</small><b>' + esc(g.a) + '</b></span></span>';
+  var fala = 'Máquina ' + t.q + ', molde ' + t.n + (g && g.s ? ', garra na prateleira ' + g.s + ', andar ' + g.a : '') + (t.h ? ', às ' + hm(new Date(t.h)) : '');
   return '<div class="tcard' + (q.atraso ? ' late' : '') + (prox ? ' next' : '') + (t.id === trEditId ? ' editing' : '') + '" data-tc="' + esc(t.id) + '">' +
     '<button type="button" class="tgo"' + (g ? ' data-g="' + g.i + '"' : ' disabled') + ' aria-label="' + esc(fala + (g ? '. Ver a garra na prateleira' : '')) + '">' +
       '<span class="ttop"><span class="thr">' + (t.h ? '<time>' + esc(q.hora) + '</time><span class="trel">' + esc(q.atraso ? 'atrasada · ' + q.rel : q.rel) + '</span>' : '<span class="trel sem">Sem horário</span>') + '</span>' +
@@ -2595,7 +2617,7 @@ function previewTroca(){
   var g = garrasDoMolde(n);
   if (!g.length){ p.innerHTML = 'Nenhuma garra cadastrada com o molde ' + n + '.'; return; }
   p.innerHTML = g.map(function(m){
-    return (m.st ? '<i class="mini' + (m.st === 'r' ? ' r' : '') + '" aria-hidden="true">!</i>' : '') + 'Garra <b>' + esc(label(m)) + '</b> · ' + esc(m.d.toLowerCase()) + ' → <b>' + esc(where(m) + (m.s ? ' · ' + m.p + 'ª posição' : '')) + '</b>' +
+    return (m.st ? '<i class="mini' + (m.st === 'r' ? ' r' : '') + '" aria-hidden="true">!</i>' : '') + 'Garra <b>' + esc(label(m)) + '</b> · ' + esc(m.d.toLowerCase()) + ' → <b>' + esc(where(m)) + '</b>' +
       (m.st ? ' <span class="bad">' + esc(stTitle(m)) + '</span>' : '');
   }).join('<br>');
 }
@@ -2886,7 +2908,7 @@ function loadHist(){
 
 function openHist(m){
   closeSheets(); hFilter = m ? (m.nome ? m : { id: m.id, label: label(m) }) : null;
-  $('hist').classList.add('open'); $('hist').setAttribute('aria-hidden', 'false'); $('hist').scrollTop = 0;
+  $('hist').classList.add('open'); $('hist').setAttribute('aria-hidden', 'false'); $('hist').scrollTop = 0; tampa();
   loadHist();
 }
 
@@ -2896,7 +2918,7 @@ $('sLast').addEventListener('click', function(){ if (selected) openHist(selected
 
 $('hFil').addEventListener('click', function(){ hFilter = null; loadHist(); });
 
-$('hClose').addEventListener('click', function(){ if (hUnsub){ hUnsub(); hUnsub = null; } $('hist').classList.remove('open'); $('hist').setAttribute('aria-hidden', 'true'); });
+$('hClose').addEventListener('click', function(){ if (hUnsub){ hUnsub(); hUnsub = null; } $('hist').classList.remove('open'); $('hist').setAttribute('aria-hidden', 'true'); tampa(); });
 
 /* ---- entrada: escolhe Líder ou Auxiliar; na nuvem confirma com a senha daquele acesso ----
    Sem sessão no celular, a tela de entrada já nasce aberta (classe lg no <html>, antes de qualquer script),
