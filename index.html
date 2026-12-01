@@ -678,6 +678,72 @@ html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not
 .tshare:active{transform:scale(.95)}
 .tshare:disabled{opacity:.55}
 
+/* ===== setup da esteira (3D) ===== */
+.dif.sup{margin-top:8px}
+.sumod.open{display:flex;flex-direction:column;overflow:hidden}
+.sumod .bar{flex:none;padding:0 16px;padding-top:env(safe-area-inset-top);height:calc(56px + env(safe-area-inset-top))}
+.sumod .bar button[hidden]{display:none}
+.sust{position:relative;flex:1 1 auto;min-height:280px;margin:0 12px;border-radius:24px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,var(--card),var(--panel));box-shadow:0 0 0 1px var(--line) inset}
+#suC{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#suC:active{cursor:grabbing}
+.suvazio{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;width:calc(100% - 40px);max-width:320px;padding:16px 18px 18px;border-radius:20px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.12);text-align:center;animation:suSobe .45s cubic-bezier(.22,1,.36,1) both}
+.suvazio b{font-size:17px}
+.suvazio span{font-size:14px;color:var(--mute)}
+.suvazio button{margin-top:10px;min-height:46px;padding:0 26px;border:0;border-radius:23px;background:var(--accent);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:transform 90ms ease-out}
+.suvazio button:active{transform:scale(.97)}
+.sulab{position:absolute;left:0;top:0;z-index:2;display:grid;justify-items:center;padding:7px 12px;border-radius:14px;background:var(--ink);color:var(--bg);pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.sulab b{font-size:15px;font-weight:700}
+.sulab small{font-size:12px;opacity:.75}
+.sulixo{position:absolute;left:50%;bottom:16px;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:22px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--mute);font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.14);opacity:0;transform:translate(-50%,24px) scale(.9);pointer-events:none;transition:opacity .2s ease-out,transform .25s cubic-bezier(.22,1,.36,1),background-color .15s ease-out,color .15s ease-out}
+.sulixo svg{width:20px;height:20px}
+.sust.arr .sulixo{opacity:1;transform:translate(-50%,0)}
+.sulixo.on{background:#ff3b30;color:#fff;transform:translate(-50%,0) scale(1.12)}
+.suundo{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.suundo.in{animation:suSobe .3s cubic-bezier(.22,1,.36,1) both}
+.suundo button{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;padding:6px 8px;cursor:pointer}
+.sutray{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 12px 0;padding:8px;border-radius:20px;background:var(--card);box-shadow:0 0 0 1px var(--line) inset}
+.sutray[hidden]{display:none}
+.sutray button{display:grid;justify-items:center;gap:2px;padding:6px 0 8px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s cubic-bezier(.22,1,.36,1),box-shadow .15s ease-out}
+.sutray button svg{width:40px;height:40px}
+.sutray button.seg{transform:scale(1.06);box-shadow:0 0 0 2px var(--accent) inset}
+.sughost{position:fixed;left:0;top:0;z-index:40;width:52px;height:52px;padding:6px;border-radius:16px;background:var(--card);box-shadow:0 10px 26px rgba(0,0,0,.22);pointer-events:none}
+.sughost svg{width:40px;height:40px}
+.suinf{flex:none;max-height:34vh;overflow:auto;overscroll-behavior:contain;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+.sudica{margin:2px 4px;font-size:14px;color:var(--mute);text-align:center}
+.surow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:6px;padding:8px 12px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 0 1px var(--line) inset;transition:transform 90ms ease-out,box-shadow .2s ease-out}
+.surow:active{transform:scale(.985)}
+.surow.on{box-shadow:0 0 0 2px var(--accent) inset}
+.surow.sub{margin-left:22px;width:calc(100% - 22px);min-height:46px}
+.surow>span:last-child{display:grid}
+.surow b{font-size:16px;font-weight:600}
+.surow small{font-size:13px;color:var(--mute)}
+.sutag{flex:none;display:grid;place-items:center;min-width:34px;height:26px;padding:0 6px;border-radius:8px;background:linear-gradient(#d3d8df,#b8bec8);color:#3a3f47;font-size:13px;font-weight:800}
+.sutag.cg,.sutag.cf,.sutag.cp{min-width:26px;height:26px;padding:0;border-radius:0 0 13px 13px;background:#f3f0e7;box-shadow:0 0 0 1.5px #d2ccbb inset}
+.sutag.cf{min-width:16px;width:16px;border-radius:0 0 8px 8px;margin:0 5px}
+.sutag.cp{height:18px}
+.suquem{margin:10px 4px 0;font-size:13px;color:var(--mute);text-align:center}
+@keyframes suSobe{from{opacity:0;transform:translate(var(--tx,-50%),14px)}to{opacity:1;transform:translate(var(--tx,-50%),0)}}
+.suundo.in{--tx:0}
+@media (prefers-reduced-motion:reduce){.suvazio,.suundo.in{animation:none}.sulixo,.sutray button{transition:none}}
+.surow.fixo{cursor:default;background:var(--bg);box-shadow:none}
+.surow.fixo:active{transform:none}
+.sumod{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.sualca{position:absolute;left:0;top:0;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent),0 6px 16px rgba(0,0,0,.25);touch-action:none;cursor:grab;transition:box-shadow .15s ease-out,scale .15s cubic-bezier(.22,1,.36,1)}
+.sualca[hidden]{display:none}
+.sualca svg{width:24px;height:24px}
+.sualca.on{scale:1.15;box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 22%,transparent),0 8px 20px rgba(0,0,0,.28)}
+.sucentro{position:absolute;right:12px;top:12px;z-index:2;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border:0;border-radius:18px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);font:inherit;font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.12);cursor:pointer;animation:suSobe .3s cubic-bezier(.22,1,.36,1) both;--tx:0}
+.sucentro[hidden]{display:none}
+.sucentro svg{width:18px;height:18px}
+.sucentro:active{transform:scale(.96)}
+.sucont{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0 4px}
+.sucont b{font-size:34px;font-weight:700;letter-spacing:-.02em}
+.sucont span{font-size:16px;color:var(--mute);font-weight:500}
+.surow.qt{cursor:default}
+.surow.qt:active{transform:none}
+.surow.qt>span:nth-child(2){flex:1}
+.suqt{font-size:20px;font-weight:700;min-width:28px;text-align:right}
+
 </style>
 </head>
 <body>
@@ -769,6 +835,7 @@ html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not
     <div class="stc" id="sStat" hidden></div>
     <div class="chips" id="sChips"></div>
     <button type="button" class="dif" id="sDif"></button>
+    <button type="button" class="dif sup" id="sSetup"></button>
     <button type="button" class="last" id="sLast" hidden></button>
     <div class="quick" id="sQuick"><span>Algum problema?</span><div class="pick q" id="sQPick"></div></div>
     <div class="acts"><button type="button" id="sEdit">Editar</button><button type="button" id="sDel" class="danger">Remover</button></div>
@@ -945,6 +1012,27 @@ html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not
   </div>
 </div>
 
+<div class="modal sumod" id="setup" aria-hidden="true">
+  <div class="bar"><button type="button" id="suX">Fechar</button><strong id="suT">Setup</strong><button type="button" class="pri" id="suOk">Editar</button></div>
+  <div class="sust" id="suSt">
+    <canvas id="suC" aria-label="Esteira em 3D: arraste para girar"></canvas>
+    <div class="suvazio" id="suVazio" hidden><b>Ainda sem setup</b><span>Monte os perfis e as canaletas desta garra.</span><button type="button" id="suNovo">Criar setup</button></div>
+    <div class="sulab" id="suLab" hidden></div>
+    <button type="button" class="sucentro" id="suCentro" hidden aria-label="Voltar a vista inicial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Centralizar</span></button>
+    <button type="button" class="sualca" id="suAlca" hidden aria-label="Arraste para inclinar a canaleta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.8 3.8v4.4h-4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="sulixo" id="suLixo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z" fill="currentColor"/></svg><span>Solte para tirar</span></div>
+    <div class="suundo" id="suUndo" hidden><span id="suUndoT"></span><button type="button" id="suUndoB">Desfazer</button></div>
+  </div>
+  <div class="sutray" id="suTray" hidden>
+    <button type="button" data-k="perfil"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="15" width="32" height="10" rx="2" fill="#c4cad3"/><rect x="4" y="18.5" width="32" height="3" fill="#9aa1ac"/><rect x="18" y="15" width="4" height="10" fill="#9aa1ac"/></svg><span>Perfil</span></button>
+    <button type="button" data-k="g"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 11h26v9a9 9 0 0 1 -9 9 h-8 a9 9 0 0 1 -9 -9z" fill="#f1eee5" stroke="#cfc8b6" stroke-width="1.2"/><ellipse cx="20" cy="11" rx="12.4" ry="1.6" fill="#dcd6c6"/></svg><span>Grossa</span></button>
+    <button type="button" data-k="f"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15.5h26v4.5a4.5 4.5 0 0 1 -4.5 4.5 h-17 a4.5 4.5 0 0 1 -4.5 -4.5z" fill="#f1eee5" stroke="#cfc8b6" stroke-width="1.2"/><ellipse cx="20" cy="15.5" rx="12.4" ry="1.6" fill="#dcd6c6"/></svg><span>Fina</span></button>
+    <button type="button" data-k="p"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 13.5h14v6.5a6.5 6.5 0 0 1 -6.5 6.5 h-1 a6.5 6.5 0 0 1 -6.5 -6.5z" fill="#f1eee5" stroke="#cfc8b6" stroke-width="1.2"/><ellipse cx="20" cy="13.5" rx="6.4" ry="1.6" fill="#dcd6c6"/></svg><span>Pequena</span></button>
+  </div>
+  <div class="suinf" id="suInf"></div>
+  <div class="sughost" id="suGhost" hidden></div>
+</div>
+
 <div class="modal" id="trocas" aria-hidden="true">
   <div class="hl">
     <div class="bar"><button type="button" id="tClose">Fechar</button><strong>Próximas trocas</strong><span></span></div>
@@ -1001,6 +1089,45 @@ function cStr(v, max){ return typeof v === 'string' ? v.slice(0, max) : ''; }
 
 function cInt(v, lo, hi){ v = Math.round(+v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; }
 
+/* ---- setup da esteira (por garra, porque cada molde deposita diferente) ----
+   Medidas em cm. A esteira tem 200 de comprimento (x: 0 = saída, onde as peças caem) e 80 de largura (z).
+   Perfil: barra reta de um lado ao outro, em x, a h cm acima da lona (x negativo = passou da ponta, na saída).
+   Canaleta: meia-cana presa num perfil (p) por parafuso e porca no furo de cima, em z (largura), inclinada a graus para a saída (-) ou para a máquina (+). */
+var SU = { L: 200, W: 80, XMIN: -45, HMIN: 5, HBAIXO: -70, HMAX: 62, AMAX: 75, NP: 10, NC: 16, G: 124 };
+/* gaiola: 76 cm de comprimento, começa em g (cm da saída) e anda em cima dos trilhos */
+/* em cima da lona o perfil fica pelo menos 5 cm acima dela; passando da ponta (saída) pode descer até perto do chão */
+function suHMin(x){ return x < 0 ? SU.HBAIXO : SU.HMIN; }
+function perfilAltura(p){ return p.h >= 0 ? 'Altura ' + p.h + ' cm' : (-p.h) + ' cm abaixo da lona'; }
+function perfilLugar(p){ return p.x >= 0 ? 'a ' + p.x + ' cm da saída' : 'na saída, ' + (-p.x) + ' cm para fora'; }
+var CAN = {
+  g: { nome: 'Canaleta grossa', curto: 'Grossa', d: 20, L: 70 },
+  f: { nome: 'Canaleta fina', curto: 'Fina', d: 10, L: 70 },
+  p: { nome: 'Canaleta pequena', curto: 'Pequena', d: 14, L: 36 }
+};
+function cleanSetup(s){
+  s = s && typeof s === 'object' ? s : {};
+  var vistos = {}, id = function(v, pre){ v = String(v || '').replace(/[^\w]/g, '').slice(0, 8); return v && !vistos[v] ? (vistos[v] = 1, v) : ''; };
+  var p = (Array.isArray(s.p) ? s.p : []).slice(0, SU.NP).map(function(x){
+    x = x && typeof x === 'object' ? x : {};
+    var px = cInt(x.x, SU.XMIN, SU.L - 5);
+    return { i: id(x.i), x: px, h: cInt(x.h, suHMin(px), SU.HMAX) };
+  }).filter(function(x){ return x.i; });
+  var tem = { f0: 1 }; p.forEach(function(x){ tem[x.i] = 1; });
+  var c = (Array.isArray(s.c) ? s.c : []).slice(0, SU.NC).map(function(x){
+    x = x && typeof x === 'object' ? x : {};
+    var t = CAN[x.t] ? x.t : 'g', r = CAN[t].d / 2;
+    return { i: id(x.i), t: t, p: String(x.p || ''), z: cInt(x.z, r, SU.W - r), a: cInt(x.a, -SU.AMAX, SU.AMAX) };
+  }).filter(function(x){ return x.i && tem[x.p]; });
+  return { p: p, c: c, g: s.g == null ? SU.G : cInt(s.g, 0, SU.L - 76), by: cStr(s.by, LIM.who), at: cInt(s.at, 0, 9e15) };
+}
+function temSetup(m){ return !!(m && m.su && (m.su.p.length || m.su.c.length)); }
+/* perfis numerados da saída para a máquina: P1 é o mais perto de onde as peças caem */
+function perfisOrdem(su){ return su.p.slice().sort(function(a, b){ return a.x - b.x || (a.i < b.i ? -1 : 1); }); }
+function resumoSetup(su){
+  var nc = su.c.length;
+  return nc ? nc + (nc === 1 ? ' canaleta' : ' canaletas') : 'Sem canaletas';
+}
+
 /* ---- dificuldade da troca ----
    Cada avaliação soma 1 em f (fácil), d (difícil) ou m (muito difícil).
    A garra mostra a que mais se repete; no empate, a mais difícil (por segurança). */
@@ -1026,7 +1153,7 @@ function clean(x, id){
   var pr = Array.isArray(x.pr) ? x.pr.filter(function(k){ return typeof k === 'string' && 'v f o m c p s'.split(' ').indexOf(k) !== -1; }).slice(0, 8) : [];
   return { id: String(id || x.id || '').replace(/[^\w-]/g, '').slice(0, 40), n: n, d: cStr(x.d, LIM.d), s: sh, a: a, p: sh ? p : 0, t: x.t === 'a' ? 'a' : 'w',
     by: cStr(x.by, LIM.who), at: cInt(x.at, 0, 9e15), st: x.st === 'w' || x.st === 'r' ? x.st : '', pr: pr,
-    ob: cStr(x.ob, LIM.ob), sb: cStr(x.sb, LIM.who), sa: cInt(x.sa, 0, 9e15), cl: cleanCl(x.cl) };
+    ob: cStr(x.ob, LIM.ob), sb: cStr(x.sb, LIM.who), sa: cInt(x.sa, 0, 9e15), cl: cleanCl(x.cl), su: cleanSetup(x.su) };
 }
 
 function cleanShelves(l){
@@ -1219,7 +1346,7 @@ function load(){
 function save(){
   if (CLOUD){ push(); return; }
   edited = true;
-  try { localStorage.setItem(KEY, JSON.stringify({ shelves: SH, items: D.map(function(m){ return { id: m.id, n: m.n, d: m.d, s: m.s, a: m.a, p: m.p, t: m.t, by: m.by || '', at: m.at || 0, st: m.st || '', pr: m.pr || [], ob: m.ob || '', sb: m.sb || '', sa: m.sa || 0 }; }) })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ shelves: SH, items: D.map(function(m){ return { id: m.id, n: m.n, d: m.d, s: m.s, a: m.a, p: m.p, t: m.t, by: m.by || '', at: m.at || 0, st: m.st || '', pr: m.pr || [], ob: m.ob || '', sb: m.sb || '', sa: m.sa || 0, cl: m.cl, su: m.su }; }) })); } catch (e) {}
 }
 
 function statusSave(list, ok){
@@ -1306,6 +1433,19 @@ function avaliarGarra(m, k){
     if (typeof renderBoard === 'function'){ renderBoard(); updateTrocas(); }
   });
 }
+/* setup da esteira: grava só o campo su, inteiro (os outros campos da garra não são tocados) */
+function salvarSetup(m, su, ok){
+  var antes = m.su; m.su = cleanSetup(su);
+  if (!CLOUD){ save(); ok && ok(); return; }
+  if (!db) return;
+  /* sem internet, o Firebase guarda e sobe depois: a tela não espera o servidor */
+  ok && ok();
+  db.collection('mascaras').doc(m.id).set({ su: m.su }, { merge: true }).catch(function(er){
+    m.su = antes;
+    toast(er && er.code === 'permission-denied' ? 'Sem permissão para salvar o setup.' : 'Não foi possível salvar o setup.');
+    if (typeof setupRow === 'function' && selected) setupRow(selected);
+  });
+}
 function delTroca(id){
   if (!CLOUD){ TR = TR.filter(function(t){ return t.id !== id; }); salvarTrocasLocais(); updateTrocas(); return; }
   if (!db || trApagando[id]) return;
@@ -1387,7 +1527,7 @@ function listen(){
       list.push(m); rem[m.id] = fields(m);
     });
     list.sort(function(x, y){ return (x.n[0] || 99999) - (y.n[0] || 99999) || (x.id < y.id ? -1 : 1); });
-    var sg = list.map(function(m){ return m.id + JSON.stringify(rem[m.id]) + JSON.stringify(m.cl); }).join('|') + '#' + fromCache;
+    var sg = list.map(function(m){ return m.id + JSON.stringify(rem[m.id]) + JSON.stringify(m.cl) + JSON.stringify(m.su); }).join('|') + '#' + fromCache;
     var first = !got.m; got.m = true; setReady();
     if (sg === lastSig && !first){ updateSub(); return; }
     lastSig = sg;
@@ -1395,7 +1535,8 @@ function listen(){
     D = list; remote = rem; index(); applyShelves();
     D.forEach(function(m){ by[m.id] = m; });
     if (edId){ if (by[edId]) editing = by[edId]; else closeForm(); }
-    if (selId){ selected = by[selId] || null; if (!selected){ $('sheet').classList.remove('open'); $('sheet').setAttribute('aria-hidden', 'true'); } else difRow(selected); }
+    if (selId){ selected = by[selId] || null; if (!selected){ $('sheet').classList.remove('open'); $('sheet').setAttribute('aria-hidden', 'true'); } else { difRow(selected); setupRow(selected); } }
+    if (typeof suNuvem === 'function') suNuvem(by);
     /* a folha de avaliação aponta para a garra nova (mesmo id) */
     if (clFor && by[clFor.id]) clFor = by[clFor.id];
     renderShelves(); renderBoard(); search(); foot();
@@ -1727,7 +1868,7 @@ function show(s, quiet){
 function open(m){
   if (m.s !== current){ finishAnim(); current = m.s; renderShelves(); renderBoard(); }
   selected = m;
-  difRow(m);
+  difRow(m); setupRow(m);
   $('sNum').textContent = label(m);
   $('sNum').className = 'big' + (m.n.length ? '' : ' sn');
   $('sDesc').textContent = m.d.toLowerCase();
@@ -3032,7 +3173,7 @@ $('sStat').addEventListener('click', function(e){
 
 /* histórico: quem fez o quê e quando */
 var VERBE = { rep: 'reportou problema na', fix: 'marcou como consertada a', add: 'cadastrou a', addn: 'cadastrou as', del: 'removeu a' };
-var VERB = { cls: 'avaliou a troca da garra', rep: 'reportou problema na garra', fix: 'marcou como consertada a garra', take: 'marcou peça faltando na garra', add: 'adicionou a garra', edit: 'alterou a garra', del: 'removeu a garra', sp: 'criou a', sm: 'removeu a', imp: 'importou a' };
+var VERB = { set: 'alterou o setup da garra', cls: 'avaliou a troca da garra', rep: 'reportou problema na garra', fix: 'marcou como consertada a garra', take: 'marcou peça faltando na garra', add: 'adicionou a garra', edit: 'alterou a garra', del: 'removeu a garra', sp: 'criou a', sm: 'removeu a', imp: 'importou a' };
 
 function hue(q){ var h = 0; for (var i = 0; i < q.length; i++) h = (h * 31 + q.charCodeAt(i)) % 360; return h; }
 
@@ -3299,6 +3440,633 @@ document.addEventListener('focusout', function(){
     fitModals();
   }, 250);
 });
+
+/* ===================== SETUP DA ESTEIRA =====================
+   Cada garra tem o seu setup: os perfis (altura regulada com a chave allen) e as canaletas presas neles.
+   A esteira é desenhada em 3D num canvas, com projeção ortográfica e ordem de pintura (de trás para frente).
+   Tudo é mexido com o dedo: arrastar da bandeja para pôr, arrastar a peça para mover, puxar a ponta da canaleta
+   para inclinar e arrastar para a lixeira para tirar. Fora das peças, o dedo gira a esteira; dois dedos dão zoom. */
+var suM = null, suEd = false, suS = null, suSnap = '', suSel = '', suUndoS = null, suUndoT = 0, suN = 0;
+var SUCAM = function(){ return { yaw: -0.62, pitch: 0.42, zoom: 1, px: 0, py: 0 }; }, suCam = SUCAM();
+var suCv = $('suC'), suCtx = suCv.getContext('2d'), suW = 0, suH = 0, suDpr = 1, suFaces = [], suRaf = 0, suLixoOn = false;
+var SUY = 86; /* altura da lona, em cm */
+var SUL = (function(){ var x = -0.35, y = 0.85, z = -0.4, n = Math.hypot(x, y, z); return [x / n, y / n, z / n]; })();
+var SUC = { alu: [196, 202, 211], lona: [46, 140, 90], rolo: [74, 76, 80], roda: [46, 46, 48], caixa: [232, 227, 214], aco: [150, 154, 160], can: [244, 241, 232], acr: [205, 228, 246], chao: [0, 0, 0] };
+var suAcc = [0, 122, 255];
+
+function suClone(s){ return suEncaixa(cleanSetup(JSON.parse(JSON.stringify(s || {})))); }
+/* o perfil é parafusado nas colunas da gaiola: fica na linha de uma das duas colunas (lado da saída ou da máquina) */
+function suColunas(g){ return [g + 2, g + 74]; }
+function suEncaixa(s){
+  var cs = suColunas(s.g);
+  s.p.forEach(function(p){ p.x = Math.abs(p.x - cs[0]) <= Math.abs(p.x - cs[1]) ? cs[0] : cs[1]; p.h = Math.max(SU.HMIN, Math.min(SU.HMAX, p.h)); });
+  return s;
+}
+function suLugar(p){ return p.fixo ? 'perfil da saída' : (p.x === suColunas(suS.g)[0] ? 'na coluna do lado da saída' : 'na coluna do lado da máquina'); }
+function suId(pre){ var id; do { id = pre + (++suN).toString(36); } while (suS && (suS.p.concat(suS.c)).some(function(x){ return x.i === id; })); return id; }
+/* perfil fixo da saída: fica logo abaixo da ponta da lona, onde as canaletas fina e pequena são presas */
+var SUF = { i: 'f0', x: -6, h: -6, fixo: true };
+function suPerfil(id){ if (id === 'f0') return SUF; for (var i = 0; i < suS.p.length; i++) if (suS.p[i].i === id) return suS.p[i]; return null; }
+function suCanal(id){ for (var i = 0; i < suS.c.length; i++) if (suS.c[i].i === id) return suS.c[i]; return null; }
+function suNum(p){ return perfisOrdem(suS).indexOf(p) + 1; }
+
+/* ---- projeção: gira em volta do centro da esteira, depois inclina para olhar de cima ---- */
+function suEsc(){ return Math.min(suW / 252, suH / 178) * suCam.zoom; }
+function suPro(x, y, z){
+  var dx = x - 88, dy = y - 78, dz = z - 40, cy = Math.cos(suCam.yaw), sy = Math.sin(suCam.yaw), cp = Math.cos(suCam.pitch), sp = Math.sin(suCam.pitch);
+  var x1 = dx * cy - dz * sy, z1 = dx * sy + dz * cy, y2 = dy * cp + z1 * sp, z2 = -dy * sp + z1 * cp, s = suEsc();
+  return [suW / 2 + x1 * s + suCam.px, suH * 0.5 - y2 * s + suCam.py, z2];
+}
+
+/* ---- montagem da cena ---- */
+/* camadas: 0 = embaixo da lona (pés, rodas, travessas), 1 = corpo da esteira, 2 = em cima (gaiola, perfis, canaletas).
+   Pintar por camada antes da profundidade impede que um pé "atravesse" a lona. */
+var suCamada = 0, suEmenda = false, suVies = 0, suOrdem = [];
+function suQuad(pts, cor, tag, alfa){
+  var a = pts[0], b = pts[1], d = pts[pts.length - 1];
+  var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+  var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2]) || 1;
+  var luz = 0.6 + 0.4 * Math.abs((n[0] * SUL[0] + n[1] * SUL[1] + n[2] * SUL[2]) / l);
+  var sp = pts.map(function(p){ return suPro(p[0], p[1], p[2]); }), z = 0;
+  sp.forEach(function(p){ z += p[2]; });
+  var wz = 0; pts.forEach(function(q){ wz += q[2]; });
+  suFaces.push({ wz: wz / pts.length, p: sp, z: z / sp.length + suVies, c: cor, l: luz, t: tag || '', a: alfa || 1, k: suCamada, e: suEmenda });
+}
+function suBox(x0, y0, z0, x1, y1, z1, cor, tag, alfa){
+  /* em cima da lona, caixa comprida vira pedaços de até 12 cm: assim a canaleta não "atravessa" o perfil no desenho */
+  if (suCamada >= 0.5 && suCamada !== 1){
+    var lx = x1 - x0, ly = y1 - y0, lz = z1 - z0, m = Math.max(lx, ly, lz), n = Math.ceil(m / 12);
+    if (n > 1){
+      suEmenda = true;
+      for (var i = 0; i < n; i++){
+        var a0 = i / n, a1 = (i + 1) / n;
+        if (m === lx) suBox1(x0 + lx * a0, y0, z0, x0 + lx * a1, y1, z1, cor, tag, alfa);
+        else if (m === ly) suBox1(x0, y0 + ly * a0, z0, x1, y0 + ly * a1, z1, cor, tag, alfa);
+        else suBox1(x0, y0, z0 + lz * a0, x1, y1, z0 + lz * a1, cor, tag, alfa);
+      }
+      suEmenda = false; return;
+    }
+  }
+  suBox1(x0, y0, z0, x1, y1, z1, cor, tag, alfa);
+}
+function suBox1(x0, y0, z0, x1, y1, z1, cor, tag, alfa){
+  var q = function(a, b, c, d){ suQuad([a, b, c, d], cor, tag, alfa); };
+  q([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]);
+  q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]);
+  q([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]);
+  q([x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]);
+  q([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]);
+  q([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]);
+}
+/* geometria da canaleta: ponto de cima (preso no perfil), direção e comprimento até a lona */
+function suGeo(c, p){
+  var r = CAN[c.t].d / 2, a = c.a * Math.PI / 180, d = [Math.sin(a), -Math.cos(a), 0], lado = a < 0 ? -1 : 1, v = [lado * Math.cos(a), lado * Math.sin(a), 0];
+  /* as costas da canaleta encostam na face do perfil; o furo fica 3 cm abaixo da borda de cima */
+  /* o perfil tem 4 × 4 cm: a 3,4 cm do centro a canaleta só encosta, em qualquer inclinação */
+  var furo = [p.x + v[0] * (3.4 + r), SUY + p.h + v[1] * (3.4 + r), c.z];
+  /* a grossa é presa pelo meio; a fina e a pequena, pelo furo perto da ponta de cima */
+  var dFuro = c.t === 'g' ? CAN.g.L / 2 : 3;
+  var top = [furo[0] - d[0] * dFuro, furo[1] - d[1] * dFuro, furo[2]], len = CAN[c.t].L;
+  /* em cima da esteira para na lona; na saída, para perto do chão */
+  var chao = top[0] >= 0 && top[0] <= SU.L && top[1] > SUY ? SUY + 1 : 4;
+  if (d[1] < 0) len = Math.min(len, (top[1] - chao) / -d[1]);
+  return { r: r, top: top, d: d, v: v, lado: lado, dFuro: dFuro, len: Math.max(dFuro + 4, len) };
+}
+function suMeiaCana(c, p){
+  var g = suGeo(c, p), N = 8, tag = 'c:' + c.i;
+  var pt = function(th, s){
+    var cx = g.top[0] + g.d[0] * s - g.v[0] * g.r * Math.sin(th), cy = g.top[1] + g.d[1] * s - g.v[1] * g.r * Math.sin(th);
+    return [cx, cy, g.top[2] + g.r * Math.cos(th)];
+  };
+  for (var k = 0; k < N; k++){
+    var a0 = Math.PI * k / N, a1 = Math.PI * (k + 1) / N;
+    /* se a canaleta está do lado da câmera, ela é pintada depois do perfil; se está atrás, antes */
+    var yb = SUY + p.h, pa = suPro(p.x, yb, c.z)[2], pb = suPro(p.x + g.v[0] * 6, yb + g.v[1] * 6, c.z)[2];
+    suOrdem.push({ c: tag, p: 'p:' + p.i, z: c.z, r: g.r + 8, frente: pb < pa }); suEmenda = true;
+    for (var j = 0, NL = Math.max(2, Math.ceil(g.len / 12)); j < NL; j++)
+      suQuad([pt(a0, g.len * j / NL), pt(a1, g.len * j / NL), pt(a1, g.len * (j + 1) / NL), pt(a0, g.len * (j + 1) / NL)], SUC.can, tag + ':' + (j < NL / 2 ? 0 : 1));
+  }
+  suEmenda = false; suVies = 0;
+  /* parafuso atravessando o furo da canaleta e o perfil, com a porca do outro lado */
+  var y = SUY + p.h, z = c.z, k = g.lado, bx = function(a0, a1, h){ suBox(p.x + Math.min(a0 * k, a1 * k), y - h, z - h, p.x + Math.max(a0 * k, a1 * k), y + h, z + h, SUC.aco, tag + ':0'); };
+  bx(-3.5, 4.7, 0.8); bx(-4.6, -2, 1.7); bx(3.6, 4.8, 1.9);
+}
+function suGx(){ return suS ? suS.g : 124; }
+function suCena(){
+  suFaces = []; suOrdem = []; suCamada = 0;
+  var A = SUC.alu, W = SU.W, gx = suGx(), gt = 'g:g';
+  /* sombra no chão */
+  suQuad([[-6, 0, -8], [214, 0, -8], [214, 0, 90], [-6, 0, 90]], SUC.chao, '', 0.06);
+  /* pés com rodinha (embaixo dos trilhos, fora da lona) e travessas de baixo */
+  [12, 184].forEach(function(x){ [-4, W].forEach(function(z){
+    suBox(x, 10, z, x + 4, 78, z + 4, A);
+    suBox(x - 1, 2, z - 1, x + 5, 10, z + 5, SUC.roda);
+  }); suBox(x, 28, -4, x + 4, 32, W + 4, A); });
+  [-4, W].forEach(function(z){ suBox(16, 28, z, 184, 32, z + 4, A); });
+  /* trilhos laterais, lona verde e roletes */
+  suCamada = 1;
+  suBox(-2, 78, -4, 202, 86, 0, A); suBox(-2, 78, W, 202, 86, W + 4, A);
+  suBox(0, 82, 0, 200, SUY, W, SUC.lona);
+  /* nas pontas a lona dá a volta no rolete: continua verde */
+  suBox(-3, 81, 0, 0, SUY, W, SUC.lona); suBox(200, 81, 0, 203, SUY, W, SUC.lona);
+  /* caixa do motor (na ponta da máquina) */
+  suBox(202, 64, -18, 216, 88, -4, SUC.caixa);
+  /* gaiola de proteção: anda para frente e para trás em cima dos trilhos, com acrílico no fundo */
+  suCamada = 2;
+  [gx, gx + 72].forEach(function(x){ suBox(x, SUY, -4, x + 4, 150, 0, A, gt); suBox(x, SUY, W, x + 4, 150, W + 4, A, gt); });
+  suBox(gx, 146, -4, gx + 76, 150, 0, A, gt); suBox(gx, 146, W, gx + 76, 150, W + 4, A, gt);
+  suQuad([[gx + 4, 92, W + 2], [gx + 72, 92, W + 2], [gx + 72, 146, W + 2], [gx + 4, 146, W + 2]], SUC.acr, gt, 0.28);
+  if (!suS) return;
+  /* perfis: só a barra reta, de um lado ao outro, na altura regulada */
+  /* o que fica na saída, abaixo da lona: pinta antes da esteira se ela estiver na frente (vista pelo outro lado) */
+  var saidaNaFrente = suPro(-10, SUY, W / 2)[2] < suPro(100, SUY, W / 2)[2];
+  var camada = function(p){ return p.x < 0 && p.h < 0 && !saidaNaFrente ? 0.5 : 2; };
+  suS.p.forEach(function(p){
+    var t = 'p:' + p.i, y = SUY + p.h;
+    suCamada = camada(p);
+    /* do tamanho da largura da esteira: encaixa entre os cantos da gaiola */
+    suBox(p.x - 2, y - 2, 0, p.x + 2, y + 2, W, A, t);
+    /* ranhura do perfil */
+    suBox(p.x - 2.2, y - 0.5, 0, p.x + 2.2, y + 0.5, W, SUC.aco, t);
+  });
+  suCamada = camada(SUF);
+  suBox(SUF.x - 2, SUY + SUF.h - 2, 0, SUF.x + 2, SUY + SUF.h + 2, W, A, 'p:f0');
+  suBox(SUF.x - 2.2, SUY + SUF.h - 0.5, 0, SUF.x + 2.2, SUY + SUF.h + 0.5, W, SUC.aco, 'p:f0');
+  suS.c.forEach(function(c){ var p = suPerfil(c.p); if (p){ suCamada = camada(p); suMeiaCana(c, p); } });
+}
+
+/* ---- pintura ---- */
+function suCor(f){
+  var c = f.c, sel = suSel && f.t && f.t.split(':')[1] === suSel, m = f.l;
+  if (sel) c = suLixoOn ? [255, 59, 48] : c.map(function(v, i){ return Math.round(v * 0.45 + suAcc[i] * 0.55); });
+  return 'rgba(' + Math.round(c[0] * m) + ',' + Math.round(c[1] * m) + ',' + Math.round(c[2] * m) + ',' + f.a + ')';
+}
+function suDraw(){
+  suRaf = 0; if (!suW) return;
+  suCena();
+  var g = suCtx; g.setTransform(suDpr, 0, 0, suDpr, 0, 0); g.clearRect(0, 0, suW, suH);
+  suFaces.sort(function(a, b){ return a.k - b.k || b.z - a.z; });
+  suOrdena();
+  g.lineJoin = 'round'; g.lineWidth = 0.6;
+  suFaces.forEach(function(f){
+    g.beginPath(); g.moveTo(f.p[0][0], f.p[0][1]);
+    for (var i = 1; i < f.p.length; i++) g.lineTo(f.p[i][0], f.p[i][1]);
+    g.closePath(); var cor = suCor(f); g.fillStyle = cor; g.fill();
+    /* peças cortadas em pedaços: a linha tem a cor da face, para não aparecer emenda */
+    if (f.a === 1){ g.strokeStyle = f.e ? cor : 'rgba(0,0,0,.10)'; g.stroke(); }
+  });
+  /* onde as peças caem */
+  var s = suPro(-26, 2, SU.W / 2);
+  g.font = '600 12px -apple-system,system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(120,120,128,.95)';
+  g.fillText('Saída', s[0], s[1] + 4);
+  suAlca();
+}
+/* a ordem de trás para frente erra quando duas peças compridas se cruzam: aqui a canaleta é posta
+   logo depois (ou antes) dos pedaços do seu perfil que estão perto dela, conforme o lado que a câmera vê */
+function suOrdena(){
+  if (!suOrdem.length) return;
+  var pre = {};
+  suOrdem.forEach(function(o){ pre[o.c + ':'] = 1; });
+  suOrdem.forEach(function(o){
+    var F = suFaces, n = F.length, lim = o.frente ? -1 : n, i, f, pc = o.c + ':', L = pc.length;
+    for (i = 0; i < n; i++){ f = F[i]; if (f.t === o.p && Math.abs(f.wz - o.z) <= o.r){ if (o.frente) lim = i; else if (i < lim) lim = i; } }
+    if (lim < 0 || lim === n) return;
+    var errados = [], resto = [];
+    for (i = 0; i < n; i++){ f = F[i]; if (f.t.substr(0, L) === pc && (o.frente ? i < lim : i > lim)) errados.push(f); else resto.push(f); }
+    if (!errados.length) return;
+    var pos = -1;
+    for (i = 0; i < resto.length; i++){ f = resto[i]; if (f.t === o.p && Math.abs(f.wz - o.z) <= o.r){ if (o.frente) pos = i + 1; else if (pos < 0) pos = i; } }
+    suFaces = resto.slice(0, pos).concat(errados, resto.slice(pos));
+  });
+}
+function suPinta(){ if (!suRaf) suRaf = requestAnimationFrame(suDraw); }
+function suMedir(){
+  var st = $('suSt'), r = st.getBoundingClientRect();
+  suW = r.width; suH = r.height; suDpr = Math.min(3, window.devicePixelRatio || 1);
+  suCv.width = Math.round(suW * suDpr); suCv.height = Math.round(suH * suDpr);
+  suPinta();
+}
+window.addEventListener('resize', function(){ if ($('setup').classList.contains('open')) suMedir(); });
+
+/* ---- tocar nas peças ---- */
+function suDentro(pt, poly){
+  var x = pt[0], y = pt[1], d = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++){
+    var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+}
+function suHit(x, y){
+  /* o acrílico (transparente) não pega o toque; perfil e canaleta têm preferência sobre a gaiola */
+  var achou = '', i, f;
+  for (i = suFaces.length - 1; i >= 0; i--){ f = suFaces[i]; if (f.t && f.a === 1 && suDentro([x, y], f.p)){ achou = f.t; break; } }
+  if (achou && achou.charAt(0) !== 'g') return achou;
+  var r = 14;
+  for (var k = 0; k < 8; k++){
+    var a = k * Math.PI / 4, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+    for (i = suFaces.length - 1; i >= 0; i--){ f = suFaces[i]; if (f.t && f.a === 1 && f.t.charAt(0) !== 'g' && suDentro([px, py], f.p)) return f.t; }
+  }
+  if (achou) return achou;
+  for (k = 0; k < 8; k++){
+    a = k * Math.PI / 4; px = x + Math.cos(a) * r; py = y + Math.sin(a) * r;
+    for (i = suFaces.length - 1; i >= 0; i--){ f = suFaces[i]; if (f.t && f.a === 1 && suDentro([px, py], f.p)) return f.t; }
+  }
+  return '';
+}
+
+/* procura a posição que deixa a peça embaixo do dedo */
+function suAcharPerfil(tx, ty){
+  var best = 1e18, bx = suColunas(suS.g)[0], bh = 30;
+  suColunas(suS.g).forEach(function(x){
+    for (var h = SU.HMIN; h <= SU.HMAX; h++){ var q = suPro(x, SUY + h, SU.W / 2), d = (q[0] - tx) * (q[0] - tx) + (q[1] - ty) * (q[1] - ty); if (d < best){ best = d; bx = x; bh = h; } }
+  });
+  return { x: bx, h: bh };
+}
+/* a grossa só vai nos perfis de trás (os que a gente põe); a fina e a pequena, só no perfil da saída */
+function suPerfisPara(t){ return t === 'g' ? suS.p : [SUF]; }
+function suAcharLugar(c, tx, ty){
+  var r = CAN[c.t].d / 2, best = 1e18, bp = null, bz = 40;
+  suPerfisPara(c.t).forEach(function(p){
+    for (var z = Math.ceil(r); z <= SU.W - r; z += 1){
+      var q = suPro(p.x, SUY + p.h, z), d = (q[0] - tx) * (q[0] - tx) + (q[1] - ty) * (q[1] - ty);
+      if (d < best){ best = d; bp = p; bz = z; }
+    }
+  });
+  return bp ? { p: bp.i, z: bz } : null;
+}
+function suAcharAngulo(c, tx, ty){
+  var p = suPerfil(c.p); if (!p) return c.a;
+  var t = suPro(p.x, SUY + p.h, c.z), fx = tx - t[0], fy = ty - t[1];
+  /* olhando a esteira de frente, a inclinação quase não aparece na tela: aí vale o movimento do dedo */
+  var o = suPro(0, 0, 0), ex = suPro(10, 0, 0), ey = suPro(0, 10, 0);
+  if (Math.hypot(ex[0] - o[0], ex[1] - o[1]) < 0.35 * Math.hypot(ey[0] - o[0], ey[1] - o[1]) && suG && suG.a0 !== undefined){
+    var lado = (ex[0] - o[0]) >= 0 ? 1 : -1;
+    return Math.max(-SU.AMAX, Math.min(SU.AMAX, Math.round((suG.a0 + ((tx - suG.tx0) * lado - (ty - suG.ty0)) * 0.4) / 5) * 5));
+  }
+  if (Math.hypot(fx, fy) < 12) return c.a;
+  var fa = Math.atan2(fy, fx), best = 9, ba = c.a;
+  for (var a = -SU.AMAX; a <= SU.AMAX; a += 5){
+    var r = a * Math.PI / 180, b = suPro(p.x + Math.sin(r) * 40, SUY + p.h - Math.cos(r) * 40, c.z);
+    var da = Math.abs(Math.atan2(b[1] - t[1], b[0] - t[0]) - fa); if (da > Math.PI) da = 2 * Math.PI - da;
+    if (da < best){ best = da; ba = a; }
+  }
+  return ba;
+}
+/* alça redonda na ponta de baixo da canaleta escolhida: arrastar inclina */
+function suPontaAlca(c){
+  var p = suPerfil(c.p), g = suGeo(c, p), k = g.len * 0.92;
+  return suPro(g.top[0] + g.d[0] * k, g.top[1] + g.d[1] * k, g.top[2]);
+}
+function suAlca(){
+  var el = $('suAlca'), c = suEd && suSel ? suCanal(suSel) : null;
+  if (!c || (suG && suG.obj && !suG.tilt)){ el.hidden = true; return; }
+  var q = suPontaAlca(c); el.hidden = false;
+  el.style.transform = 'translate(' + Math.round(q[0] - 22) + 'px,' + Math.round(q[1] - 22) + 'px)';
+  el.classList.toggle('on', !!(suG && suG.tilt));
+}
+$('suAlca').addEventListener('pointerdown', function(e){
+  var c = suCanal(suSel); if (!c) return;
+  e.preventDefault(); e.stopPropagation();
+  try { this.setPointerCapture(e.pointerId); } catch (er) {}
+  var xy = suXY(e);
+  suG = { obj: 'c', id: c.i, tilt: true, mov: true, a0: c.a, tx0: xy[0], ty0: xy[1], alca: true };
+  suBalao(suTxtCanal(c, true), xy[0], xy[1]); suPinta();
+});
+$('suAlca').addEventListener('pointermove', function(e){
+  if (!suG || !suG.alca) return;
+  var c = suCanal(suG.id), xy = suXY(e), a = suAcharAngulo(c, xy[0], xy[1]);
+  if (a !== c.a){ c.a = a; if (navigator.vibrate) try { navigator.vibrate(4); } catch (er) {} }
+  suBalao(suTxtCanal(c, true), xy[0], xy[1]); suPinta();
+});
+function suAlcaFim(){ if (!suG || !suG.alca) return; suG = null; suBalao(''); suInfo(); suPinta(); }
+$('suAlca').addEventListener('pointerup', suAlcaFim);
+$('suAlca').addEventListener('pointercancel', suAlcaFim);
+
+/* balão com a medida, em cima do dedo */
+function suBalao(txt, x, y){
+  var b = $('suLab');
+  if (!txt){ b.hidden = true; return; }
+  b.hidden = false; b.innerHTML = txt;
+  b.style.transform = 'translate(' + Math.round(Math.max(70, Math.min(suW - 70, x))) + 'px,' + Math.round(Math.max(40, y - 64)) + 'px) translateX(-50%)';
+}
+function suTxtGaiola(){ return '<b>Gaiola</b><small>' + (suS.g ? 'começa a ' + suS.g + ' cm da saída' : 'na ponta da saída') + '</small>'; }
+function suTxtPerfil(p){ return '<b>' + perfilAltura(p) + '</b><small>P' + suNum(p) + ' · ' + suLugar(p) + '</small>'; }
+function suTxtCanal(c, tilt){
+  var p = suPerfil(c.p);
+  return tilt ? '<b>Inclinação ' + Math.abs(c.a) + '°</b><small>' + (c.a ? (c.a < 0 ? 'para a saída' : 'para a máquina') : 'reta, em pé') + '</small>'
+    : '<b>' + CAN[c.t].nome + '</b><small>' + (p ? (p.fixo ? 'no perfil da saída' : 'no P' + suNum(p)) + ' · ' + c.z + ' cm da borda' : '') + '</small>';
+}
+
+/* lixeira: aparece enquanto arrasta uma peça */
+function suNoLixo(cx, cy){
+  var r = $('suLixo').getBoundingClientRect();
+  return cx >= r.left - 16 && cx <= r.right + 16 && cy >= r.top - 16 && cy <= r.bottom + 24;
+}
+function suLixo(on, quente){
+  $('suSt').classList.toggle('arr', !!on);
+  var q = !!(on && quente);
+  if (q !== suLixoOn){ suLixoOn = q; $('suLixo').classList.toggle('on', q); if (q && navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} suPinta(); }
+}
+
+function suRemover(id){
+  suUndoS = suClone(suS);
+  var p = suPerfil(id), nome = p ? 'Perfil P' + suNum(p) : (suCanal(id) ? CAN[suCanal(id).t].nome : 'Peça');
+  var soltas = 0;
+  if (p){ soltas = suS.c.filter(function(c){ return c.p === id; }).length; suS.p = suS.p.filter(function(x){ return x.i !== id; }); suS.c = suS.c.filter(function(c){ return c.p !== id; }); }
+  else suS.c = suS.c.filter(function(x){ return x.i !== id; });
+  suSel = '';
+  if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
+  $('suUndoT').textContent = nome + ' removid' + (p ? 'o' : 'a') + (soltas ? ' com ' + soltas + (soltas === 1 ? ' canaleta' : ' canaletas') : '');
+  var u = $('suUndo'); u.hidden = false; u.classList.remove('in'); void u.offsetWidth; u.classList.add('in');
+  clearTimeout(suUndoT); suUndoT = setTimeout(suSemUndo, 4500);
+  suInfo(); suPinta();
+}
+function suSemUndo(){ clearTimeout(suUndoT); suUndoS = null; $('suUndo').hidden = true; }
+$('suUndoB').addEventListener('click', function(){ if (!suUndoS) return; suS = suUndoS; suSemUndo(); suInfo(); suPinta(); });
+
+/* ---- gestos no canvas ---- */
+var suPt = {}, suG = null;
+function suXY(e){ var r = suCv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+suCv.addEventListener('pointerdown', function(e){
+  try { suCv.setPointerCapture(e.pointerId); } catch (er) {}
+  suPt[e.pointerId] = [e.clientX, e.clientY];
+  var ids = Object.keys(suPt);
+  if (ids.length === 2){
+    if (suG && suG.obj){ suLixo(false); suBalao(''); }
+    var a = suPt[ids[0]], b = suPt[ids[1]], r = suCv.getBoundingClientRect();
+    suG = { tipo: 'pinca', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z0: suCam.zoom, ang0: Math.atan2(b[1] - a[1], b[0] - a[0]), yaw: suCam.yaw,
+      mx: (a[0] + b[0]) / 2 - r.left, my: (a[1] + b[1]) / 2 - r.top, px: suCam.px, py: suCam.py }; return;
+  }
+  if (ids.length > 2) return;
+  var xy = suXY(e), t = suEd ? suHit(xy[0], xy[1]) : '';
+  if (t){
+    var k = t.split(':'), id = k[1];
+    if (id === 'f0') t = '';
+  }
+  if (t){
+    suSel = id;
+    if (k[0] === 'g'){
+      var gq = suPro(suS.g + 38, 118, SU.W / 2), junto = {};
+      /* os perfis presos na gaiola andam junto com ela */
+      suS.p.forEach(function(o){ junto[o.i] = o.x - suS.g; });
+      suG = { obj: 'g', id: 'g', ox: xy[0] - gq[0], oy: xy[1] - gq[1], x0: xy[0], y0: xy[1], mov: false, junto: junto };
+      suBalao(suTxtGaiola(), xy[0], xy[1]);
+    } else if (k[0] === 'p'){
+      var p = suPerfil(id), q = suPro(p.x, SUY + p.h, SU.W / 2);
+      suG = { obj: 'p', id: id, ox: xy[0] - q[0], oy: xy[1] - q[1], x0: xy[0], y0: xy[1], mov: false };
+      suBalao(suTxtPerfil(p), xy[0], xy[1]);
+    } else {
+      var c = suCanal(id), pp = suPerfil(c.p), g = suGeo(c, pp), t0 = suPro(g.top[0], g.top[1], g.top[2]), f0 = suPro(pp.x, SUY + pp.h, c.z);
+      var b1 = suPro(g.top[0] + g.d[0] * g.len, g.top[1] + g.d[1] * g.len, g.top[2]);
+      var vx = b1[0] - t0[0], vy = b1[1] - t0[1], tt = ((xy[0] - t0[0]) * vx + (xy[1] - t0[1]) * vy) / (vx * vx + vy * vy || 1);
+      /* puxar abaixo do furo inclina; acima dele, muda de lugar */
+      var tilt = tt > Math.max(0.5, g.dFuro / g.len + 0.15) && g.len > 14;
+      suG = { obj: 'c', id: id, tilt: tilt, ox: xy[0] - f0[0], oy: xy[1] - f0[1], x0: xy[0], y0: xy[1], mov: false, a0: c.a, tx0: xy[0], ty0: xy[1] };
+      suBalao(suTxtCanal(c, tilt), xy[0], xy[1]);
+    }
+    if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {}
+    suPinta(); return;
+  }
+  suG = { tipo: 'orbita', x0: e.clientX, y0: e.clientY, yaw: suCam.yaw, pitch: suCam.pitch, mov: false, arrasta: suCam.zoom > 1.15, px: suCam.px, py: suCam.py };
+});
+suCv.addEventListener('pointermove', function(e){
+  if (!suPt[e.pointerId]) return;
+  suPt[e.pointerId] = [e.clientX, e.clientY];
+  if (!suG) return;
+  if (suG.tipo === 'pinca'){
+    var ids = Object.keys(suPt); if (ids.length < 2) return;
+    /* dois dedos: afastar dá zoom no ponto entre os dedos, arrastar os dois move o desenho, girar os dois gira a esteira */
+    var a = suPt[ids[0]], b = suPt[ids[1]], r = suCv.getBoundingClientRect(), mx = (a[0] + b[0]) / 2 - r.left, my = (a[1] + b[1]) / 2 - r.top;
+    var z = Math.max(0.6, Math.min(3.2, suG.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / suG.d0));
+    var da = Math.atan2(b[1] - a[1], b[0] - a[0]) - suG.ang0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+    suZoomEm(z, suG.mx, suG.my, mx, my, suG.z0, suG.px, suG.py);
+    if (Math.abs(da) > 0.12) suCam.yaw = suG.yaw - (da - Math.sign(da) * 0.12);
+    suPinta(); return;
+  }
+  if (suG.tipo === 'orbita'){
+    var dx = e.clientX - suG.x0, dy = e.clientY - suG.y0;
+    if (Math.abs(dx) + Math.abs(dy) > 4) suG.mov = true;
+    /* com zoom, um dedo arrasta o desenho para o lado; sem zoom, gira a esteira */
+    if (suG.arrasta){ suCam.px = suG.px + dx; suCam.py = suG.py + dy; suLimita(); suPinta(); return; }
+    suCam.yaw = suG.yaw + dx * 0.008; suCam.pitch = Math.max(0.06, Math.min(1.25, suG.pitch + dy * 0.006)); suLimita(); suPinta(); return;
+  }
+  var xy = suXY(e);
+  if (!suG.mov && Math.hypot(xy[0] - suG.x0, xy[1] - suG.y0) < 4) return;
+  suG.mov = true;
+  suArrasta(xy, e.clientX, e.clientY);
+});
+function suArrasta(xy, cx, cy){
+  if (suG.obj === 'g'){
+    var tx = xy[0] - suG.ox, ty = xy[1] - suG.oy, best = 1e18, bg = suS.g;
+    for (var gx = 0; gx <= SU.L - 76; gx++){ var q = suPro(gx + 38, 118, SU.W / 2), d = (q[0] - tx) * (q[0] - tx) + (q[1] - ty) * (q[1] - ty); if (d < best){ best = d; bg = gx; } }
+    suS.g = bg;
+    suS.p.forEach(function(o){ if (suG.junto[o.i] !== undefined) o.x = bg + suG.junto[o.i]; });
+    suBalao(suTxtGaiola(), xy[0], xy[1]); suPinta(); return;
+  }
+  var lixo = suNoLixo(cx, cy);
+  if (suG.obj === 'p'){
+    var p = suPerfil(suG.id); if (!p) return;
+    if (!lixo){ var r = suAcharPerfil(xy[0] - suG.ox, xy[1] - suG.oy); p.x = r.x; p.h = r.h; }
+    suBalao(lixo ? '' : suTxtPerfil(p), xy[0], xy[1]);
+  } else {
+    var c = suCanal(suG.id); if (!c) return;
+    if (!lixo){
+      if (suG.tilt){ var na = suAcharAngulo(c, xy[0], xy[1]); if (na !== c.a){ c.a = na; if (navigator.vibrate) try { navigator.vibrate(4); } catch (er) {} } }
+      else { var l = suAcharLugar(c, xy[0] - suG.ox, xy[1] - suG.oy); if (l){ c.p = l.p; c.z = l.z; } }
+    }
+    suBalao(lixo ? '' : suTxtCanal(c, suG.tilt), xy[0], xy[1]);
+  }
+  suLixo(true, lixo); suPinta();
+}
+function suSolta(e){
+  if (!suPt[e.pointerId]) return;
+  delete suPt[e.pointerId];
+  var g = suG;
+  if (Object.keys(suPt).length){ if (g && g.tipo === 'pinca') suG = null; return; }
+  suG = null;
+  if (!g) return;
+  if (g.obj){
+    var fora = g.mov && g.obj !== 'g' && suNoLixo(e.clientX, e.clientY);
+    suLixo(false); suBalao('');
+    if (fora) suRemover(g.id); else suInfo();
+    suPinta(); return;
+  }
+  if (g.tipo === 'orbita' && !g.mov && suSel){ suSel = ''; suInfo(); suPinta(); }
+}
+suCv.addEventListener('pointerup', suSolta);
+/* segurar o dedo não abre menu nem seleciona texto */
+$('setup').addEventListener('contextmenu', function(e){ e.preventDefault(); });
+$('setup').addEventListener('selectstart', function(e){ e.preventDefault(); });
+suCv.addEventListener('pointercancel', suSolta);
+suCv.addEventListener('wheel', function(e){
+  e.preventDefault();
+  var xy = suXY(e), z = Math.max(0.6, Math.min(3.2, suCam.zoom * (e.deltaY < 0 ? 1.08 : 0.93)));
+  suZoomEm(z, xy[0], xy[1], xy[0], xy[1], suCam.zoom, suCam.px, suCam.py); suPinta();
+}, { passive: false });
+/* zoom mantendo embaixo dos dedos o mesmo ponto do desenho */
+function suZoomEm(z, ax, ay, bx, by, z0, px0, py0){
+  var cx = suW / 2, cy = suH * 0.5;
+  suCam.px = bx - cx - (ax - cx - px0) * z / z0;
+  suCam.py = by - cy - (ay - cy - py0) * z / z0;
+  suCam.zoom = z; suLimita();
+}
+/* não deixa o desenho sumir da tela */
+function suLimita(){
+  var m = Math.max(suW, suH) * suCam.zoom * 0.6;
+  suCam.px = Math.max(-m, Math.min(m, suCam.px)); suCam.py = Math.max(-m, Math.min(m, suCam.py));
+  var mudou = Math.abs(suCam.zoom - 1) > 0.02 || Math.abs(suCam.px) > 4 || Math.abs(suCam.py) > 4 || Math.abs(suCam.yaw + 0.62) > 0.05 || Math.abs(suCam.pitch - 0.42) > 0.05;
+  $('suCentro').hidden = !mudou;
+}
+/* voltar para a vista inicial, com animação */
+$('suCentro').addEventListener('click', function(){
+  var a = Object.assign({}, suCam), b = SUCAM(), t0 = performance.now();
+  if (REDUCE){ suCam = b; suLimita(); suPinta(); return; }
+  (function passo(t){
+    var k = Math.min(1, (t - t0) / 420), e = 1 - Math.pow(1 - k, 3);
+    Object.keys(b).forEach(function(q){ suCam[q] = a[q] + (b[q] - a[q]) * e; });
+    suDraw(); if (k < 1) requestAnimationFrame(passo); else suLimita();
+  })(t0);
+});
+
+/* ---- bandeja: arrastar o perfil ou a canaleta para dentro da esteira ---- */
+var suNv = null;
+function suCriar(k, xy){
+  if (k === 'perfil'){
+    if (suS.p.length >= SU.NP){ toast('No máximo ' + SU.NP + ' perfis.'); return ''; }
+    var cs = suColunas(suS.g), p = { i: suId('p'), x: cs[0], h: 50 };
+    if (xy){ var r = suAcharPerfil(xy[0], xy[1]); p.x = r.x; p.h = r.h; }
+    else {
+      var op = [[0, 50], [1, 50], [0, 30], [1, 30], [0, 15], [1, 15], [0, 40], [1, 40], [0, 22], [1, 22]].filter(function(o){ return !suS.p.some(function(q){ return q.x === cs[o[0]] && Math.abs(q.h - o[1]) < 6; }); })[0] || [0, 50];
+      p.x = cs[op[0]]; p.h = op[1];
+    }
+    suS.p.push(p); return p.i;
+  }
+  if (k === 'g' && !suS.p.length){ toast('Coloque um perfil primeiro: a canaleta grossa prende nele.'); return ''; }
+  if (suS.c.length >= SU.NC){ toast('No máximo ' + SU.NC + ' canaletas.'); return ''; }
+  var c;
+  if (k === 'g'){ var ps = suPerfil(suSel); c = { i: suId('c'), t: k, p: (ps && !ps.fixo ? ps : perfisOrdem(suS)[0]).i, z: 40, a: 0 }; }
+  else {
+    /* na saída: inclinada para fora, num lugar livre do perfil */
+    var z = [20, 60, 40, 10, 70, 30, 50].filter(function(z){ return !suS.c.some(function(o){ return o.p === 'f0' && Math.abs(o.z - z) < 10; }); })[0] || 40;
+    c = { i: suId('c'), t: k, p: 'f0', z: z, a: -30 };
+  }
+  if (xy){ var l = suAcharLugar(c, xy[0], xy[1]); if (l){ c.p = l.p; c.z = l.z; } }
+  suS.c.push(c); return c.i;
+}
+function suTira(id){ suS.p = suS.p.filter(function(x){ return x.i !== id; }); suS.c = suS.c.filter(function(x){ return x.i !== id && x.p !== id; }); }
+function suNaEsteira(cx, cy){ var r = suCv.getBoundingClientRect(); return cx > r.left && cx < r.right && cy > r.top && cy < r.bottom - 8; }
+$('suTray').addEventListener('pointerdown', function(e){
+  var b = e.target.closest('[data-k]'); if (!b || !suEd) return;
+  e.preventDefault();
+  try { b.setPointerCapture(e.pointerId); } catch (er) {}
+  suNv = { k: b.dataset.k, x0: e.clientX, y0: e.clientY, id: '', mov: false, b: b, avisou: false };
+  b.classList.add('seg');
+});
+$('suTray').addEventListener('pointermove', function(e){
+  var n = suNv; if (!n) return;
+  if (!n.mov && Math.hypot(e.clientX - n.x0, e.clientY - n.y0) < 8) return;
+  n.mov = true;
+  var gh = $('suGhost'), dentro = suNaEsteira(e.clientX, e.clientY);
+  if (dentro){
+    var xy = suXY(e);
+    if (!n.id && !n.avisou){ n.id = suCriar(n.k, xy); if (!n.id) n.avisou = true; else { suSel = n.id; if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} } }
+    if (n.id){
+      if (n.k === 'perfil'){ var p = suPerfil(n.id), r = suAcharPerfil(xy[0], xy[1]); p.x = r.x; p.h = r.h; suBalao(suTxtPerfil(p), xy[0], xy[1]); }
+      else { var c = suCanal(n.id), l = suAcharLugar(c, xy[0], xy[1]); if (l){ c.p = l.p; c.z = l.z; } suBalao(suTxtCanal(c), xy[0], xy[1]); }
+      gh.hidden = true; suPinta(); return;
+    }
+  } else if (n.id){ suTira(n.id); n.id = ''; suSel = ''; suBalao(''); suPinta(); }
+  gh.hidden = false; gh.innerHTML = n.b.querySelector('svg').outerHTML;
+  gh.style.transform = 'translate(' + (e.clientX - 26) + 'px,' + (e.clientY - 26) + 'px)';
+});
+function suTrayFim(e){
+  var n = suNv; if (!n) return; suNv = null;
+  n.b.classList.remove('seg'); $('suGhost').hidden = true; suBalao('');
+  if (!n.mov){ var id = suCriar(n.k); if (id){ suSel = id; if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} } }
+  else if (n.id && e.type === 'pointercancel'){ suTira(n.id); suSel = ''; }
+  suInfo(); suPinta();
+}
+$('suTray').addEventListener('pointerup', suTrayFim);
+$('suTray').addEventListener('pointercancel', suTrayFim);
+
+/* ---- texto embaixo da esteira ---- */
+function suInfo(){
+  var el = $('suInf'), h = '';
+  $('suVazio').hidden = suEd || !!(suS && (suS.p.length || suS.c.length));
+  if (suEd){
+    h = '<p class="sudica">' + (suS.p.length || suS.c.length ? (suCanal(suSel) ? 'Puxe a bolinha azul na ponta da canaleta para inclinar.' : 'Arraste as peças para mover. Toque numa canaleta para inclinar. Arraste para a lixeira para tirar.') : 'Arraste um perfil da bandeja para a gaiola. A fina e a pequena vão no perfil da saída.') + '</p>';
+  } else if (suS && (suS.p.length || suS.c.length)){
+    /* só o que importa na hora da troca: quantas canaletas de cada tipo */
+    var n = { g: 0, f: 0, p: 0 }, tot = suS.c.length;
+    suS.c.forEach(function(c){ n[c.t]++; });
+    h = '<div class="sucont"><b>' + tot + '</b><span>' + (tot === 1 ? 'canaleta usada' : 'canaletas usadas') + '</span></div>';
+    ['g', 'f', 'p'].forEach(function(t){
+      if (n[t]) h += '<div class="surow qt"><span class="sutag c' + t + '"></span><span><b>' + CAN[t].nome + '</b></span><b class="suqt">' + n[t] + '</b></div>';
+    });
+  }
+  el.innerHTML = h;
+}
+$('suInf').addEventListener('click', function(e){
+  var b = e.target.closest('[data-s]'); if (!b) return;
+  suSel = suSel === b.dataset.s ? '' : b.dataset.s; suInfo(); suPinta();
+});
+
+/* ---- abrir, editar, salvar ---- */
+function suModo(){
+  var m = $('setup'); m.classList.toggle('ed', suEd);
+  $('suX').textContent = suEd ? 'Cancelar' : 'Fechar';
+  $('suOk').textContent = suEd ? 'Salvar' : (temSetup(suM) ? 'Editar' : '');
+  $('suOk').hidden = !suEd && !temSetup(suM);
+  $('suTray').hidden = !suEd;
+  suSemUndo(); suInfo(); suLimita(); requestAnimationFrame(suMedir);
+}
+function suEntrada(){
+  if (REDUCE) return;
+  var y1 = suCam.yaw, y0 = y1 - 0.5, t0 = performance.now();
+  (function passo(t){ var k = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - k, 3); suCam.yaw = y0 + (y1 - y0) * e; suDraw(); if (k < 1) requestAnimationFrame(passo); })(t0);
+}
+function abrirSetup(m){
+  if (!m) return;
+  suM = m; suEd = false; suS = suClone(m.su); suSel = ''; suCam = SUCAM();
+  try { var ac = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); if (/^#[0-9a-f]{6}$/i.test(ac)) suAcc = [1, 3, 5].map(function(i){ return parseInt(ac.substr(i, 2), 16); }); } catch (e) {}
+  $('suT').textContent = 'Setup · Garra ' + label(m);
+  openModal('setup'); suModo();
+  setTimeout(function(){ suMedir(); suEntrada(); }, 30);
+}
+function suEditar(){ suEd = true; suS = suClone(suM.su); suSnap = JSON.stringify([suS.p, suS.c, suS.g]); suSel = ''; suModo(); }
+function suFechar(){ closeModal('setup'); suM = null; suEd = false; suSemUndo(); if (selected) setupRow(selected); }
+$('suNovo').addEventListener('click', suEditar);
+$('suX').addEventListener('click', function(){
+  if (suEd){ suEd = false; suS = suClone(suM.su); suSel = ''; suModo(); return; }
+  suFechar();
+});
+$('suOk').addEventListener('click', function(){
+  if (!suEd){ suEditar(); return; }
+  var m = suM, s = cleanSetup(suS);
+  if (JSON.stringify([s.p, s.c, s.g]) === suSnap){ suEd = false; suSel = ''; suModo(); return; }
+  s.by = NAME || 'Sem nome'; s.at = Date.now();
+  salvarSetup(m, s, function(){
+    log('set', m, resumoSetup(m.su));
+    suEd = false; suS = suClone(m.su); suSel = ''; suModo();
+    toast('Setup da garra ' + label(m) + ' salvo');
+  });
+});
+/* outro celular mudou o setup: atualiza a tela, mas não atropela quem está editando */
+function suNuvem(by){
+  if (!suM || !$('setup').classList.contains('open')) return;
+  var n = by[suM.id];
+  if (!n){ suFechar(); return; }
+  suM = n;
+  if (!suEd){ suS = suClone(n.su); suModo(); suPinta(); }
+}
+
+/* linha "Setup" na folha da garra */
+function setupRow(m){
+  var b = $('sSetup'), tem = temSetup(m);
+  b.innerHTML = '<span class="dl"><small>Setup da esteira</small>' + (tem ? '<b>' + resumoSetup(m.su) + '</b>' : '<b class="none">Ainda não montado</b>') + '</span><i>' + (tem ? 'Ver ›' : 'Criar ›') + '</i>';
+}
+$('sSetup').addEventListener('click', function(){ if (selected) abrirSetup(selected); });
 
 </script>
 </body>
