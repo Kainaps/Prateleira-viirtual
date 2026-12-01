@@ -625,7 +625,7 @@ body:not(.te) #eAdd{display:none}
 /* v26: tela cheia aberta cobre e trava a página de trás (arrastar nunca mostra as prateleiras) */
 .modal{overscroll-behavior:contain}
 html.tampa,html.tampa body{overflow:hidden;overscroll-behavior:none}
-html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not(svg){visibility:hidden}
+html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not(svg):not(.okc){visibility:hidden}
 /* localização em dois blocos: Prateleira e Andar */
 .tk.loc{grid-template-columns:repeat(2,1fr)}
 
@@ -636,11 +636,47 @@ html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not
 .ecm span{min-width:0}
 .estat{grid-template-columns:repeat(3,minmax(0,1fr))}
 
-/* compartilhar a lista: logo acima dela, largura toda */
-.tshare{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin:18px 0 4px;border:0;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent);font:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:transform 90ms ease-out,opacity .2s}
-.tshare:active{transform:scale(.98)}
-.tshare:disabled{opacity:.6}
-.tshare svg{flex:none}
+
+
+/* ---- cartão da troca compacto (v28): metade da altura, mesma hierarquia ---- */
+.tcard{border-radius:16px;margin-bottom:8px}
+.tgo{display:grid;gap:0;padding:12px 14px 10px}
+.th{display:flex;align-items:baseline;gap:8px;min-width:0}
+.th time{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.th .trel{font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
+.tcard.late .th .trel{color:var(--warn-ink)}
+.th .trel.sem{font-size:15px;color:var(--mute);font-weight:600}
+.th .dpill{position:static;margin-left:auto;align-self:center;padding:3px 9px 3px 8px;font-size:12px}
+.krow{display:flex;gap:6px;margin-top:9px;min-width:0}
+.kv{display:grid;align-content:center;gap:0;min-height:46px;padding:5px 11px;border-radius:11px;background:var(--bg);min-width:0}
+.kv small{font-size:11px;font-weight:600;color:var(--mute);line-height:1.2}
+.kv b{font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv.maq{flex:0 1 auto;max-width:42%}
+.kv.maq.long b{font-size:16px}
+.kv.loc{flex:1 1 0;background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.kv.loc small{color:color-mix(in srgb,var(--accent) 70%,var(--mute))}
+.kv.loc b{color:var(--accent)}
+.kv.none{flex:1 1 0}
+.kv.none b{font-size:15px;font-weight:600;color:var(--mute)}
+.tgo .tm{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:var(--mute)}
+.tgo .tmt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgo .tm .tn{white-space:nowrap}
+.tgo .tchev{position:static;transform:none;flex:none;font-size:20px;line-height:1;opacity:.5}
+.tgo .tx{margin-top:6px;font-size:13px}
+/* ações: uma faixa fina, sem pesar */
+.tacts{border-top:1px solid var(--line)}
+.tacts button{height:40px;font-size:15px}
+/* compartilhar: discreto, na barra de cima (padrão iOS) */
+.navshare{display:inline-flex;align-items:center;gap:5px;justify-self:end;border:0;background:none;color:var(--accent);font:inherit;font-size:16px;font-weight:500;cursor:pointer;padding:6px 0}
+.navshare[hidden]{display:none}
+.navshare:disabled{opacity:.5}
+
+/* compartilhar: pequeno e discreto, na linha da primeira seção */
+.tsecr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 4px 8px}
+.tsecr .tsec{margin:0}
+.tshare{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px 0 9px;border:0;border-radius:15px;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform 90ms ease-out,opacity .2s}
+.tshare:active{transform:scale(.95)}
+.tshare:disabled{opacity:.55}
 
 </style>
 </head>
@@ -1115,7 +1151,7 @@ function quandoTroca(t, agora){
   var dia = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(new Date(agora).getFullYear(), new Date(agora).getMonth(), new Date(agora).getDate())) / 864e5);
   var dur = function(x){ return x < 60 ? x + ' min' : Math.floor(x / 60) + ' h' + (x % 60 ? ' ' + String(x % 60).padStart(2, '0') : ''); };
   var rel = min < -1 ? 'há ' + dur(-min) : min <= 1 ? 'agora' : 'em ' + dur(min);
-  return { hora: (dia === 1 ? 'amanhã ' : dia === -1 ? 'ontem ' : '') + hm(d), rel: rel, atraso: min < -1 };
+  return { hora: hm(d), dia: dia, rel: rel, atraso: min < -1 };
 }
 
 /* ---- esteiras ----
@@ -2158,7 +2194,6 @@ function eico(k, cls){ return '<svg class="' + (cls || 'eico') + '" viewBox="0 0
 /* ===================== COMPARTILHAR A LISTA DE TROCAS =====================
    Desenha uma imagem só com a lista (sem formulário, sem botões, sem barra do celular),
    do tamanho que precisar para caber todas as trocas, e abre o compartilhar do celular. */
-var SHARE_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
 var DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
 function imagemTrocas(){
@@ -2170,22 +2205,23 @@ function imagemTrocas(){
   var W = 360, S = 3, M = 16, CW = W - 2 * M, P = 14;
   var FONTE = '-apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif';
   var COR = { fundo: '#f2f2f7', card: '#ffffff', tinta: '#1c1c1e', apaga: '#6e6e73', linha: '#e5e5ea', azul: '#1f6fe0', azulFundo: '#e8f0fc', laranja: '#b25e00', laranjaBorda: '#f5a524', vermelho: '#c4262c', caixa: '#f2f2f7' };
-  /* altura de cada cartão: hora + bloco de lugar + linha do molde (+ aviso de problema) */
-  var alt = function(t){ var g = linhaGarra(t).g; return P + 44 + 10 + 56 + 10 + 18 + (g && g.st ? 24 : 0) + P; };
-  var H = 20 + 30 + 20 + 14;
-  secoes.forEach(function(s){ H += 30; s[1].forEach(function(t){ H += alt(t) + 10; }); });
-  H += 26;
+  /* altura de cada cartão (igual ao app): hora + linha máquina/prateleira/andar + molde (+ aviso) */
+  var alt = function(t){ var g = linhaGarra(t).g; return 12 + 26 + 9 + 46 + 8 + 18 + (g && g.st ? 22 : 0) + 12; };
+  var H = 20 + 30 + 20 + 8;
+  secoes.forEach(function(s){ H += 30; s[1].forEach(function(t){ H += alt(t) + 8; }); });
+  H += 10;
   var c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
   var x = c.getContext('2d'); x.scale(S, S); x.textBaseline = 'alphabetic';
   var f = function(peso, tam){ x.font = peso + ' ' + tam + 'px ' + FONTE; };
   var corta = function(txt, max){ if (x.measureText(txt).width <= max) return txt; while (txt.length > 1 && x.measureText(txt + '…').width > max) txt = txt.slice(0, -1); return txt + '…'; };
   var ret = function(rx, ry, rw, rh, r){ x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + rw, ry, rx + rw, ry + rh, r); x.arcTo(rx + rw, ry + rh, rx, ry + rh, r); x.arcTo(rx, ry + rh, rx, ry, r); x.arcTo(rx, ry, rx + rw, ry, r); x.closePath(); };
+  var titulo = function(s){ return s.replace(/(^|\s)\S/g, function(a){ return a.toUpperCase(); }); };
   x.fillStyle = COR.fundo; x.fillRect(0, 0, W, H);
   var d = new Date(agora), y = 20;
   f('700', 26); x.fillStyle = COR.tinta; x.fillText('Próximas trocas', M, y + 24);
   f('500', 13); x.fillStyle = COR.apaga;
   x.fillText(DIAS[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' · ' + hm(d) + ' · ' + vivas.length + (vivas.length === 1 ? ' troca' : ' trocas'), M, y + 44);
-  y += 64;
+  y += 58;
   var desenhadas = 0;
   secoes.forEach(function(s){
     y += 10; f('600', 12); x.fillStyle = s[2] === 'late' ? COR.laranja : COR.apaga;
@@ -2194,55 +2230,54 @@ function imagemTrocas(){
       var l = linhaGarra(t), g = l.g, q = quandoTroca(t, agora), h = alt(t), late = s[2] === 'late', nx = t === proxima;
       ret(M, y, CW, h, 16); x.fillStyle = COR.card; x.fill();
       x.lineWidth = late || nx ? 1.5 : 1; x.strokeStyle = late ? COR.laranjaBorda : nx ? '#8fb4ee' : COR.linha; x.stroke();
-      var cx = M + P, cy = y + P, iw = CW - 2 * P;
-      /* hora e máquina */
-      f('700', 24); x.fillStyle = COR.tinta; x.textAlign = 'left';
-      var hora = t.h ? q.hora : 'Sem horário';
-      if (!t.h){ f('600', 17); x.fillStyle = COR.apaga; }
-      x.fillText(corta(hora, iw * .58), cx, cy + 22);
-      if (t.h){ f('600', 13); x.fillStyle = late ? COR.laranja : COR.azul; x.fillText(q.atraso ? 'atrasada · ' + q.rel : q.rel, cx, cy + 40); }
-      x.textAlign = 'right'; f('600', 12); x.fillStyle = COR.apaga; x.fillText('Máquina', cx + iw, cy + 12);
-      f('700', t.q.length > 5 ? 18 : 24); x.fillStyle = COR.tinta; x.fillText(corta(t.q, iw * .4), cx + iw, cy + 38); x.textAlign = 'left';
-      cy += 44 + 10;
-      /* onde está a garra */
-      ret(cx, cy, iw, 56, 12);
+      var cx = M + 14, cy = y + 12, iw = CW - 28;
+      /* hora + quando; dificuldade à direita */
+      var px0 = cx + iw, dif = g ? dificuldade(g) : null;
+      if (dif){
+        f('700', 12); var lw = x.measureText(dif.nome).width + 34; px0 = cx + iw - lw;
+        ret(px0, cy + 4, lw, 20, 10); x.fillStyle = dif.k === 'm' ? COR.tinta : '#e9e9ee'; x.fill();
+        var bc = dif.k === 'm' ? '#ffffff' : COR.tinta, nivel = dif.k === 'f' ? 1 : dif.k === 'd' ? 2 : 3;
+        for (var i = 0; i < 3; i++){ x.globalAlpha = i < nivel ? 1 : .25; x.fillStyle = bc; x.fillRect(px0 + 9 + i * 5, cy + 19 - (4 + i * 4), 3, 4 + i * 4); }
+        x.globalAlpha = 1; x.fillStyle = bc; x.fillText(dif.nome, px0 + 26, cy + 18);
+      }
+      if (t.h){
+        f('700', 22); x.fillStyle = COR.tinta; x.fillText(q.hora, cx, cy + 21);
+        var hw = x.measureText(q.hora).width;
+        f('600', 13); x.fillStyle = late ? COR.laranja : COR.azul; x.fillText(corta(q.atraso ? 'atrasada · ' + q.rel : q.rel, px0 - cx - hw - 16), cx + hw + 8, cy + 21);
+      } else { f('600', 15); x.fillStyle = COR.apaga; x.fillText('Sem horário', cx, cy + 20); }
+      cy += 26 + 9;
+      /* máquina · prateleira · andar, lado a lado */
+      f('700', t.q.length > 4 ? 16 : 21); var mw = Math.min(Math.max(x.measureText(t.q).width, 52) + 22, iw * .42);
+      ret(cx, cy, mw, 46, 11); x.fillStyle = COR.caixa; x.fill();
+      f('600', 11); x.fillStyle = COR.apaga; x.fillText('Máquina', cx + 11, cy + 17);
+      f('700', t.q.length > 4 ? 16 : 21); x.fillStyle = COR.tinta; x.fillText(corta(t.q, mw - 22), cx + 11, cy + 38);
+      var lx = cx + mw + 6, lw2 = iw - mw - 6;
       if (g && g.s){
-        x.fillStyle = COR.azulFundo; x.fill();
-        x.fillStyle = '#c9daf6'; x.fillRect(cx + iw / 2, cy, 1, 56);
-        [['Prateleira', String(g.s)], ['Andar', g.a]].forEach(function(v, i){
-          var vx = cx + 12 + i * iw / 2;
-          f('600', 12); x.fillStyle = '#4a78c2'; x.fillText(v[0], vx, cy + 18);
-          f('700', 26); x.fillStyle = COR.azul; x.fillText(v[1], vx, cy + 46);
+        var cw2 = (lw2 - 6) / 2;
+        [['Prateleira', String(g.s)], ['Andar', g.a]].forEach(function(v, k){
+          var bx = lx + k * (cw2 + 6);
+          ret(bx, cy, cw2, 46, 11); x.fillStyle = COR.azulFundo; x.fill();
+          f('600', 11); x.fillStyle = '#4a78c2'; x.fillText(v[0], bx + 11, cy + 17);
+          f('700', 21); x.fillStyle = COR.azul; x.fillText(v[1], bx + 11, cy + 38);
         });
       } else {
-        x.fillStyle = COR.caixa; x.fill();
-        f('600', 12); x.fillStyle = COR.apaga; x.fillText('Garra', cx + 12, cy + 20);
-        f('600', 15); x.fillText(g ? 'Sem lugar na prateleira' : 'Sem garra cadastrada', cx + 12, cy + 41);
+        ret(lx, cy, lw2, 46, 11); x.fillStyle = COR.caixa; x.fill();
+        f('600', 11); x.fillStyle = COR.apaga; x.fillText('Garra', lx + 11, cy + 17);
+        f('600', 15); x.fillText(g ? 'Sem lugar' : 'Sem cadastro', lx + 11, cy + 37);
       }
-      cy += 56 + 10;
-      /* molde e nome; dificuldade à direita */
-      var dif = g ? dificuldade(g) : null, larguraDif = 0;
-      if (dif){
-        f('700', 12); var tw = x.measureText(dif.nome).width; larguraDif = tw + 34;
-        var px = cx + iw - larguraDif;
-        ret(px, cy - 1, larguraDif, 20, 10); x.fillStyle = dif.k === 'm' ? COR.tinta : '#e9e9ee'; x.fill();
-        var bc = dif.k === 'm' ? '#ffffff' : COR.tinta, nivel = dif.k === 'f' ? 1 : dif.k === 'd' ? 2 : 3;
-        for (var i = 0; i < 3; i++){ x.globalAlpha = i < nivel ? 1 : .25; x.fillStyle = bc; x.fillRect(px + 9 + i * 5, cy + 14 - (4 + i * 4), 3, 4 + i * 4); }
-        x.globalAlpha = 1; x.fillStyle = bc; x.fillText(dif.nome, px + 26, cy + 13);
-      }
+      cy += 46 + 8;
       f('400', 14); x.fillStyle = COR.apaga;
-      x.fillText(corta('Molde ' + t.n + (g ? ' · ' + g.d.toLowerCase().replace(/(^|\s)\S/g, function(a){ return a.toUpperCase(); }) : ''), iw - (larguraDif ? larguraDif + 8 : 0)), cx, cy + 13);
+      x.fillText(corta('Molde ' + t.n + (g ? ' · ' + titulo(g.d.toLowerCase()) : ''), iw), cx, cy + 13);
       cy += 18;
       if (g && g.st){
         var r = g.st === 'r';
-        ret(cx, cy + 8, 16, 16, 4); x.fillStyle = r ? '#e5484d' : '#f5a524'; x.fill();
-        f('800', 11); x.fillStyle = r ? '#fff' : '#3d2a00'; x.textAlign = 'center'; x.fillText('!', cx + 8, cy + 20); x.textAlign = 'left';
-        f('600', 14); x.fillStyle = r ? COR.vermelho : COR.laranja; x.fillText(r ? 'Garra com problema · não usar' : 'Garra com atenção', cx + 22, cy + 21);
+        ret(cx, cy + 5, 16, 16, 4); x.fillStyle = r ? '#e5484d' : '#f5a524'; x.fill();
+        f('800', 11); x.fillStyle = r ? '#fff' : '#3d2a00'; x.textAlign = 'center'; x.fillText('!', cx + 8, cy + 17); x.textAlign = 'left';
+        f('600', 13); x.fillStyle = r ? COR.vermelho : COR.laranja; x.fillText(r ? 'Garra com problema · não usar' : 'Garra com atenção', cx + 22, cy + 17);
       }
-      y += h + 10; desenhadas++;
+      y += h + 8; desenhadas++;
     });
   });
-  f('500', 11); x.fillStyle = '#aeaeb2'; x.textAlign = 'center'; x.fillText('App Garras · setor de injeção', W / 2, H - 10); x.textAlign = 'left';
   window.__img = { w: c.width, h: c.height, n: desenhadas };
   return c;
 }
@@ -2701,19 +2736,19 @@ function updateTrocas(){
 /* lista das trocas em cartões: hora > máquina > garra e onde está. Seções por urgência */
 var CHECK = '<svg class="tck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 var trSaindo = {};
+/* cartão compacto: hora > (máquina · prateleira · andar) numa linha só > molde. Ações discretas embaixo */
 function trocaCard(t, agora){
   var l = linhaGarra(t), q = quandoTroca(t, agora), g = l.g, prox = t === trProx;
-  /* o que se procura de relance: hora, máquina e onde a garra está (prateleira, andar, posição) */
-  var loc = !g ? '<span class="tk loc none"><small>Garra</small><b>Sem garra cadastrada</b></span>'
-    : !g.s ? '<span class="tk loc none"><small>Garra</small><b>Sem lugar na prateleira</b></span>'
-    : '<span class="tk loc"><span class="tc"><small>Prateleira</small><b>' + g.s + '</b></span><span class="tc"><small>Andar</small><b>' + esc(g.a) + '</b></span></span>';
-  var fala = 'Máquina ' + t.q + ', molde ' + t.n + (g && g.s ? ', garra na prateleira ' + g.s + ', andar ' + g.a : '') + (t.h ? ', às ' + hm(new Date(t.h)) : '');
+  var loc = !g ? '<span class="kv none"><small>Garra</small><b>Sem cadastro</b></span>'
+    : !g.s ? '<span class="kv none"><small>Garra</small><b>Sem lugar</b></span>'
+    : '<span class="kv loc"><small>Prateleira</small><b>' + g.s + '</b></span><span class="kv loc"><small>Andar</small><b>' + esc(g.a) + '</b></span>';
+  var fala = (t.h ? hm(new Date(t.h)) + ', ' : '') + 'máquina ' + t.q + ', molde ' + t.n + (g && g.s ? ', prateleira ' + g.s + ', andar ' + g.a : '');
   return '<div class="tcard' + (q.atraso ? ' late' : '') + (prox ? ' next' : '') + (t.id === trEditId ? ' editing' : '') + '" data-tc="' + esc(t.id) + '">' +
     '<button type="button" class="tgo"' + (g ? ' data-g="' + g.i + '"' : ' disabled') + ' aria-label="' + esc(fala + (g ? '. Ver a garra na prateleira' : '')) + '">' +
-      '<span class="ttop"><span class="thr">' + (t.h ? '<time>' + esc(q.hora) + '</time><span class="trel">' + esc(q.atraso ? 'atrasada · ' + q.rel : q.rel) + '</span>' : '<span class="trel sem">Sem horário</span>') + '</span>' +
-        '<span class="tmaq' + (t.q.length > 5 ? ' long' : '') + '"><small>Máquina</small><b>' + esc(t.q) + '</b></span></span>' +
-      '<span class="tkeys">' + loc + '</span>' +
-      '<span class="tm"><span class="tmt">Molde ' + t.n + (g ? ' · <span class="tn">' + esc(g.d.toLowerCase()) + '</span>' : '') + '</span>' + (g && dificuldade(g) ? difPill(g) : '') + (g ? '<i class="tchev" aria-hidden="true">›</i>' : '') + '</span>' +
+      '<span class="th">' + (t.h ? '<time>' + esc(q.hora) + '</time><span class="trel">' + esc(q.atraso ? 'atrasada · ' + q.rel : q.rel) + '</span>' : '<span class="trel sem">Sem horário</span>') +
+        (g && dificuldade(g) ? difPill(g) : '') + '</span>' +
+      '<span class="krow"><span class="kv maq' + (t.q.length > 4 ? ' long' : '') + '"><small>Máquina</small><b>' + esc(t.q) + '</b></span>' + loc + '</span>' +
+      '<span class="tm"><span class="tmt">Molde ' + t.n + (g ? ' · <span class="tn">' + esc(g.d.toLowerCase()) + '</span>' : '') + '</span>' + (g ? '<i class="tchev" aria-hidden="true">›</i>' : '') + '</span>' +
       (g && g.st ? '<span class="tx' + (g.st === 'r' ? ' r' : '') + '"><i class="mini' + (g.st === 'r' ? ' r' : '') + '" aria-hidden="true">!</i>' + esc(g.st === 'r' ? 'Garra com problema · não usar' : 'Garra com atenção') + '</span>' : '') +
     '</button>' +
     '<div class="tacts"><button type="button" class="tedb" data-ed="' + esc(t.id) + '">Editar</button>' +
@@ -2728,8 +2763,10 @@ function drawTrocas(){
   var atr = [], prox = [], sem = [];
   vivas.forEach(function(t){ if (!t.h) sem.push(t); else if (quandoTroca(t, agora).atraso) atr.push(t); else prox.push(t); });
   trProx = prox[0] || null;
-  var sec = function(nome, l, cls){ return l.length ? '<h5 class="tsec' + (cls ? ' ' + cls : '') + '">' + nome + ' · ' + l.length + '</h5>' + l.map(function(t){ return trocaCard(t, agora); }).join('') : ''; };
-  $('tList').innerHTML = '<button type="button" class="tshare" id="tShare">' + SHARE_IC + '<span>Compartilhar lista</span></button>' + sec('Atrasadas', atr, 'late') + sec('Próximas', prox) + sec('Sem horário', sem);
+  /* "Compartilhar" fica pequeno, na linha da primeira seção: junto da lista, sem ocupar espaço */
+  var primeira = true, SH = '<button type="button" class="tshare" id="tShare" aria-label="Compartilhar a lista de trocas"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><span>Compartilhar</span></button>';
+  var sec = function(nome, l, cls){ if (!l.length) return ''; var h = '<div class="tsecr"><h5 class="tsec' + (cls ? ' ' + cls : '') + '">' + nome + ' · ' + l.length + '</h5>' + (primeira ? SH : '') + '</div>'; primeira = false; return h + l.map(function(t){ return trocaCard(t, agora); }).join(''); };
+  $('tList').innerHTML = sec('Atrasadas', atr, 'late') + sec('Próximas', prox) + sec('Sem horário', sem);
 }
 
 /* enquanto digita o molde, já mostra onde está a garra */
@@ -2808,17 +2845,14 @@ function concluirTroca(b){
   trSaindo[id] = 1;
   if (trEditId === id) sairEdicao();
   b.classList.add('done'); b.disabled = true; card.classList.add('saindo');
-  var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(function(){
+  var t = TR.filter(function(x){ return x.id === id; })[0], g = t ? linhaGarra(t).g : null;
+  var fecha = function(){
     card.style.height = card.offsetHeight + 'px'; void card.offsetHeight;
     card.classList.add('fecha'); card.style.height = '0px';
-  }, reduz ? 0 : 420);
-  var t = TR.filter(function(x){ return x.id === id; })[0], g = t ? linhaGarra(t).g : null;
-  setTimeout(function(){
-    delTroca(id); delete trSaindo[id]; updateTrocas();
-    if (g) abrirAvaliacao(g);
-  }, reduz ? 10 : 760);
-  toast('Troca concluída');
+    setTimeout(function(){ delTroca(id); delete trSaindo[id]; updateTrocas(); if (g) abrirAvaliacao(g); }, REDUCE ? 0 : 320);
+  };
+  /* o mesmo ✓ verde do "Consertada": aparece girando, desfocando e se desenha */
+  setTimeout(function(){ celebrate(function(){ toast('Troca da máquina ' + (t ? t.q : '') + ' concluída'); fecha(); }, true); }, REDUCE ? 0 : 160);
 }
 
 $('tList').addEventListener('click', function(e){
