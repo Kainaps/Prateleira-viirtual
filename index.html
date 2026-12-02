@@ -757,6 +757,10 @@ html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not
 .sutira svg{width:19px;height:19px}
 .sutira:active{transform:translateX(-50%) scale(.95)}
 .sust.arr .sutira{display:none}
+.susaida{position:absolute;left:0;top:0;z-index:1;font:600 12px -apple-system,system-ui,sans-serif;color:rgba(120,120,128,.95);pointer-events:none;white-space:nowrap}
+#setup.leve .sust *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#setup.leve .sucentro,#setup.leve .sutira,#setup.leve .sulixo:not(.on){background:color-mix(in srgb,var(--card) 97%,transparent)}
+.modal:not(.open):not(.saindo){content-visibility:hidden}
 
 </style>
 </head>
@@ -1076,9 +1080,10 @@ html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="okc" id="okc" data-state="out" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M14 25l7 7 13-15" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<script defer src="firebase-app-compat.js"></script>
-<script defer src="firebase-auth-compat.js"></script>
-<script defer src="firebase-firestore-compat.js"></script>
+<link rel="preload" as="script" href="firebase-app-compat.js">
+<link rel="preload" as="script" href="firebase-auth-compat.js">
+<link rel="preload" as="script" href="firebase-firestore-compat.js">
+<script>window.FBSDK=["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"]</script>
 
 <script>
 /* GAVETA REGRAS: cálculo, validação e decisões. Não mexe na tela nem no banco. */
@@ -1345,7 +1350,8 @@ function entrar(p){
 }
 function sairSessao(){
   ME = null; NAME = ''; LIDER = false;
-  try { localStorage.removeItem(SESSAO); } catch (e) {}
+  /* ao sair, a cópia local da lista também sai do celular */
+  try { localStorage.removeItem(SESSAO); localStorage.removeItem(CACHEK); } catch (e) {}
 }
 if (ME) entrar(ME);
 
@@ -1412,7 +1418,42 @@ var unsub = [], got = { m: false, c: false }, remote = {}, remoteList = seq(12),
 
 function applyShelves(){ var set = {}; remoteList.forEach(function(k){ set[k] = 1; }); D.forEach(function(m){ if (m.s) set[m.s] = 1; }); SH = Object.keys(set).map(Number).sort(function(x, y){ return x - y; }); if (current && SH.indexOf(current) < 0) current = SH[0] || 0; }
 
-function setReady(){ ready = got.m && got.c; document.body.classList.toggle('wait', !ready); }
+/* ---- cópia local da nuvem (abre na hora): a tela aparece com o que o celular viu da última vez;
+   a nuvem confirma em segundo plano e só redesenha o que mudou. Editar continua liberado só depois da nuvem responder. ---- */
+var CACHEK = 'garras-nuvem', deCache = false, cacheT = 0;
+function ordemD(x, y){ return (x.n[0] || 99999) - (y.n[0] || 99999) || (x.id < y.id ? -1 : 1); }
+function assinatura(list, rem){ return list.map(function(m){ return m.id + JSON.stringify(rem[m.id]) + JSON.stringify(m.cl) + JSON.stringify(m.su); }).join('|'); }
+function lerCache(){
+  if (!CLOUD || !ME) return false;
+  try {
+    var c = JSON.parse(localStorage.getItem(CACHEK) || 'null');
+    if (!c || c.u !== ME.id || !Array.isArray(c.m) || !c.m.length) return false;
+    var rem = {};
+    D = c.m.map(function(x){ var m = clean(x, x.id); rem[m.id] = fields(m); return m; }).sort(ordemD);
+    remote = rem; lastSig = assinatura(D, rem);
+    var l = cleanShelves(c.l); cfgList = !!c.cl && l.length > 0; remoteList = l.length ? l : seq(12);
+    TR = (Array.isArray(c.t) ? c.t : []).map(function(x){ return cleanTroca(x, x.id); });
+    E = (Array.isArray(c.e) ? c.e : []).map(function(x){ return cleanEst(x, x.id); }).filter(function(e){ return e.n; }).sort(ordemEst);
+    eGot = E.length > 0;
+    index(); applyShelves(); deCache = true;
+    return true;
+  } catch (e) { return false; }
+}
+function gravarCache(){
+  if (!CLOUD || !ME || !got.m) return;
+  clearTimeout(cacheT);
+  /* grava sem pressa, quando o celular estiver livre */
+  cacheT = setTimeout(function(){
+    (window.requestIdleCallback || function(f){ setTimeout(f, 0); })(function(){
+      if (!ME || !got.m) return;
+      try { localStorage.setItem(CACHEK, JSON.stringify({ u: ME.id, at: Date.now(), m: D, l: remoteList, cl: cfgList, t: TR, e: E })); } catch (e) {}
+    });
+  }, 800);
+}
+/* a prateleira só precisa ser refeita se estava mostrando um aviso (carregando/vazia) */
+function renderBoardSeVazio(){ if (!PN[1].querySelector('.plate')) renderBoard(); }
+var aquecido = false;
+function setReady(){ ready = got.m && got.c; document.body.classList.toggle('wait', !ready); if (ready && !aquecido){ aquecido = true; aqueceSetup(); } }
 
 /* ---- próximas trocas: na nuvem, todos os celulares veem a mesma lista; na prévia, fica no celular ---- */
 var TR = [], TRK = 'garras-trocas', trErro = '', trApagando = {};
@@ -1541,10 +1582,11 @@ function listen(){
       var m = clean(doc.data(), doc.id);
       list.push(m); rem[m.id] = fields(m);
     });
-    list.sort(function(x, y){ return (x.n[0] || 99999) - (y.n[0] || 99999) || (x.id < y.id ? -1 : 1); });
-    var sg = list.map(function(m){ return m.id + JSON.stringify(rem[m.id]) + JSON.stringify(m.cl) + JSON.stringify(m.su); }).join('|') + '#' + fromCache;
+    list.sort(ordemD);
+    /* a mesma lista de antes (inclusive a cópia local com que a tela abriu): não redesenha nada */
+    var sg = assinatura(list, rem) + (list.length ? '' : '#' + fromCache);
     var first = !got.m; got.m = true; setReady();
-    if (sg === lastSig && !first){ updateSub(); return; }
+    if (sg === lastSig && (!first || deCache)){ if (first){ renderShelves(); updateAlert(); } updateSub(); gravarCache(); return; }
     lastSig = sg;
     var selId = selected && selected.id, edId = editing && editing.id, by = {};
     D = list; remote = rem; index(); applyShelves();
@@ -1554,24 +1596,28 @@ function listen(){
     if (typeof suNuvem === 'function') suNuvem(by);
     /* a folha de avaliação aponta para a garra nova (mesmo id) */
     if (clFor && by[clFor.id]) clFor = by[clFor.id];
-    renderShelves(); renderBoard(); search(); foot();
+    renderShelves(); renderBoard(); search(); foot(); gravarCache();
   }, cloudErr));
   unsub.push(db.collection('esteiras').onSnapshot(function(snap){
     var l = []; snap.forEach(function(d){ var e = cleanEst(d.data(), d.id); if (e.n) l.push(e); });
-    E = l.sort(ordemEst); eErro = ''; eGot = true; refreshEst();
+    E = l.sort(ordemEst); eErro = ''; eGot = true; refreshEst(); gravarCache();
   }, function(e){ E = []; eGot = true; eErro = e && e.code === 'permission-denied' ? 'As esteiras ainda não foram liberadas nas regras do Firebase.' : 'Não foi possível carregar as esteiras.'; refreshEst(); }));
   unsub.push(db.collection('trocas').onSnapshot(function(snap){
     var l = []; snap.forEach(function(d){ l.push(cleanTroca(d.data(), d.id)); });
-    TR = l; trErro = ''; updateTrocas();
+    TR = l; trErro = ''; updateTrocas(); gravarCache();
   }, function(e){ TR = []; trErro = e && e.code === 'permission-denied' ? 'As trocas ainda não foram liberadas nas regras do Firebase.' : 'Não foi possível carregar as trocas.'; updateTrocas(); }));
   unsub.push(db.collection('config').doc('geral').onSnapshot(function(d){
-    var x = d.exists ? d.data() : {}, l = cleanShelves(x.list); cfgList = l.length > 0; remoteList = l.length ? l : seq(cInt(x.shelves, 1, 999) || 12);
-    got.c = true; setReady(); applyShelves(); renderShelves(); renderBoard(); search();
+    var x = d.exists ? d.data() : {}, l = cleanShelves(x.list), antes = JSON.stringify([remoteList, cfgList]), eraPronto = ready;
+    cfgList = l.length > 0; remoteList = l.length ? l : seq(cInt(x.shelves, 1, 999) || 12);
+    got.c = true; setReady();
+    /* prateleiras iguais às que já estão na tela: não refaz a prateleira (só troca o aviso de carregando) */
+    if (antes === JSON.stringify([remoteList, cfgList]) && (deCache || eraPronto) && D.length){ renderShelves(); updateSub(); if (ready !== eraPronto) renderBoardSeVazio(); gravarCache(); return; }
+    applyShelves(); renderShelves(); renderBoard(); search(); gravarCache();
   }, cloudErr));
 }
 
 function stopListen(){
-  unsub.forEach(function(f){ f(); }); unsub = []; got = { m: false, c: false }; lastSig = ''; remote = {}; D = []; TR = []; trErro = ''; E = []; eErro = ''; eGot = false;
+  unsub.forEach(function(f){ f(); }); unsub = []; got = { m: false, c: false }; lastSig = ''; deCache = false; remote = {}; D = []; TR = []; trErro = ''; E = []; eErro = ''; eGot = false;
   selected = null; index(); setReady(); renderShelves(); renderBoard();
 }
 
@@ -1812,7 +1858,7 @@ function fillPane(el, s){
 
 function renderBoard(){
   var C = PN[1];
-  if (CLOUD && (!ready || !D.length)){
+  if (CLOUD && ((!ready && !deCache) || !D.length)){
     C._stale = false;
     C.innerHTML = '<h2><span class="bt">Prateleira ' + (current || 1) + '</span><span class="meta"><span class="bc"></span></span></h2><div class="rows">' + (!ready ? '<p class="hint">Carregando a lista…</p>'
       : fromCache ? '<p class="hint">Conecte à internet para baixar a lista pela primeira vez.</p>'
@@ -1868,7 +1914,7 @@ function show(s, quiet){
   finishAnim();
   var o = order(), di = o.indexOf(s) - o.indexOf(current);
   /* prateleira vizinha: desliza o carrossel inteiro, do mesmo jeito que o dedo faria */
-  if (!quiet && (di === 1 || di === -1) && !REDUCE && !(CLOUD && (!ready || !D.length))){
+  if (!quiet && (di === 1 || di === -1) && !REDUCE && !(CLOUD && ((!ready && !deCache) || !D.length))){
     closeSheets(); fillNeighbors(); peek = PN[1 + di]; fit(); setChip(s);
     var a = anim = { dir: di, raf: 0 };
     run(a, -di * U, 0, 1, .4, function(){ rotate(di); peek = null; fit(); });
@@ -2075,7 +2121,7 @@ function settle(v, cancel){
 
 board.addEventListener('touchstart', function(e){
   drag = null;
-  if (e.touches.length !== 1 || (CLOUD && (!ready || !D.length))) return;
+  if (e.touches.length !== 1 || (CLOUD && ((!ready && !deCache) || !D.length))) return;
   var caught = false, cv = 0;
   if (anim){
     var a = anim; anim = null; cancelAnimationFrame(a.raf); caught = true; cv = a.v || 0;
@@ -3336,14 +3382,48 @@ $('ln').addEventListener('keydown', function(e){ if (e.key === 'Enter' && CLOUD)
 window.addEventListener('online', updateSub); window.addEventListener('offline', updateSub);
 
 document.body.classList.toggle('aux', !!ME && !LIDER);
-renderShelves(); renderBoard(); foot();
-setTab(TAB, false); refreshEst();
+/* abre com a cópia local (se houver) antes mesmo do Firebase carregar */
+if (CLOUD && lerCache()){ applyRole(); updateTrocas(); }
+/* a aba Garras já desenha as prateleiras (setTab): não desenha duas vezes na abertura */
+renderBoard(); foot();
+setTab(TAB, false); if (TAB === 'e') renderShelves(); refreshEst();
+/* janelas fechadas não são montadas pelo navegador (content-visibility); ao fechar, continuam visíveis enquanto descem */
+Array.prototype.forEach.call(document.querySelectorAll('.modal'), function(md){
+  var t = 0, aberta = md.classList.contains('open');
+  new MutationObserver(function(){
+    var agora = md.classList.contains('open');
+    if (agora === aberta) return;
+    aberta = agora; clearTimeout(t);
+    if (agora){ md.classList.remove('saindo'); return; }
+    md.classList.add('saindo'); t = setTimeout(function(){ md.classList.remove('saindo'); }, 450);
+  }).observe(md, { attributes: true, attributeFilter: ['class'] });
+});
 if (!ME) showLogin(false);
 
 requestAnimationFrame(function(){ requestAnimationFrame(function(){ board.classList.remove('still'); }); });
 
-/* o SDK do Firebase vem com defer: só roda depois que a primeira tela já foi desenhada */
-if (CLOUD){ if (window.firebase) startCloud(); else window.addEventListener('DOMContentLoaded', startCloud); }
+/* o SDK do Firebase (720 KB) só é lido depois que a primeira tela já foi desenhada:
+   a lista aparece na hora e a sincronização começa logo em seguida, sem travar a abertura */
+function carregaSDK(){
+  if (window.firebase) return startCloud();
+  /* os três de uma vez (já baixados pelo preload), executados na ordem; a nuvem começa quando o último termina */
+  var l = window.FBSDK || [], feito = false, fim = function(){ if (!feito){ feito = true; startCloud(); } };
+  if (!l.length) return fim();
+  l.forEach(function(src, i){
+    var sc = document.createElement('script'); sc.src = src; sc.async = false;
+    if (i === l.length - 1){ sc.onload = fim; sc.onerror = fim; }
+    document.head.appendChild(sc);
+  });
+}
+/* com cópia local, a tela já está pronta: espera o primeiro quadro; sem cópia, não há o que mostrar antes da nuvem */
+if (CLOUD){ if (deCache) requestAnimationFrame(function(){ setTimeout(carregaSDK, 0); }); else carregaSDK(); }
+/* o 3D do setup é preparado depois que a lista já chegou e o celular estiver livre, para abrir sem espera */
+function aqueceSetup(){
+  setTimeout(function(){
+    (window.requestIdleCallback || function(f){ setTimeout(f, 0); })(function(){ if (typeof suIniciaGL === 'function' && !suGL && !suGL0){ suGL0 = true; suIniciaGL(); } }, { timeout: 5000 });
+  }, 2000);
+}
+if (!CLOUD) aqueceSetup();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   try { navigator.serviceWorker.register('sw.js').catch(function(){}); } catch (e) {}
@@ -3511,7 +3591,7 @@ function suQuad(pts, cor, tag, alfa){
   var sp = pts.map(function(p){ return suPro(p[0], p[1], p[2]); }), z = 0;
   sp.forEach(function(p){ z += p[2]; });
   var wz = 0; pts.forEach(function(q){ wz += q[2]; });
-  suFaces.push({ wz: wz / pts.length, p: sp, z: z / sp.length + suVies, c: cor, l: luz, t: tag || '', a: alfa || 1, k: suCamada, e: suEmenda });
+  suFaces.push({ w: pts, wz: wz / pts.length, p: sp, z: z / sp.length + suVies, c: cor, l: luz, t: tag || '', a: alfa || 1, k: suCamada, e: suEmenda });
 }
 function suBox(x0, y0, z0, x1, y1, z1, cor, tag, alfa){
   /* em cima da lona, caixa comprida vira pedaços de até 12 cm: assim a canaleta não "atravessa" o perfil no desenho */
@@ -3645,10 +3725,10 @@ function suCena(){
 /* ---- pintura ---- */
 /* direção para onde a câmera olha (no mundo): serve para saber se vemos o lado de dentro da calha */
 function suFrente(){ var cy = Math.cos(suCam.yaw), sy = Math.sin(suCam.yaw), cp = Math.cos(suCam.pitch), sp = Math.sin(suCam.pitch); return [sy * cp, -sp, cy * cp]; }
-function suRGB(f){
+function suRGB(f, semDentro){
   var c = f.c, sel = suSel && f.t && f.t.split(':')[1] === suSel, m = f.l;
   /* canaleta grande: o lado de dentro da calha é um pouco mais escuro, para ler como calha aberta */
-  if (f.fora){ var fw = suFrente(); if (f.fora[0] * fw[0] + f.fora[1] * fw[1] + f.fora[2] * fw[2] > 0) m *= 0.91; }
+  if (f.fora && !semDentro){ var fw = suFrente(); if (f.fora[0] * fw[0] + f.fora[1] * fw[1] + f.fora[2] * fw[2] > 0) m *= 0.91; }
   if (sel) c = suLixoOn ? [255, 59, 48] : c.map(function(v, i){ return Math.round(v * 0.45 + suAcc[i] * 0.55); });
   return [Math.round(c[0] * m), Math.round(c[1] * m), Math.round(c[2] * m)];
 }
@@ -3656,69 +3736,118 @@ function suCor(f){ var c = suRGB(f); return 'rgba(' + c[0] + ',' + c[1] + ',' + 
 
 /* ---- 3D com profundidade de verdade (WebGL): uma peça nunca aparece atravessando a outra.
    Sem WebGL, cai no desenho por ordem de pintura (canvas 2D). ---- */
-var suGL = null, suGL0 = false;
+var suGL = null, suGL0 = false, suCenaK = '', suCamK = '';
+/* a geometria vai para a placa de vídeo uma vez; girar, dar zoom e arrastar o desenho só trocam 3 números (uniforms).
+   A projeção ortográfica do suPro() é refeita no shader, igualzinha. */
+var SU_VS = 'attribute vec3 p;attribute vec4 c;attribute vec4 o;uniform vec4 r;uniform vec3 k;uniform vec2 t;uniform vec3 fw;varying vec4 v;' +
+  'void main(){vec3 d=p-vec3(88.0,78.0,40.0);float x1=d.x*r.x-d.z*r.y;float z1=d.x*r.y+d.z*r.x;float y2=d.y*r.z+z1*r.w;float z2=-d.y*r.w+z1*r.z;' +
+  'float sx=t.x*0.5+x1*k.x+k.y;float sy=t.y*0.5-y2*k.x+k.z;gl_Position=vec4(sx/t.x*2.0-1.0,1.0-sy/t.y*2.0,z2/1500.0+o.w,1.0);' +
+  'float m=dot(o.xyz,fw)>0.0?0.91:1.0;v=vec4(c.rgb*m,c.a);}';
 function suIniciaGL(){
   try {
-    var cv = document.createElement('canvas'); cv.className = 'sugl'; cv.setAttribute('aria-hidden', 'true');
-    var gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: false });
-    if (!gl) return;
-    var sh = function(t, src){ var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    var faz = function(aa){
+      var cv = document.createElement('canvas'); cv.className = 'sugl'; cv.setAttribute('aria-hidden', 'true');
+      return { cv: cv, gl: cv.getContext('webgl', { antialias: aa, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: false }) };
+    };
+    var x = faz(true); if (!x.gl) return;
+    /* placa de vídeo "de software" (sem GPU): sem antialias e com menos pixels, senão cada quadro custa dezenas de ms */
+    var info = x.gl.getExtension('WEBGL_debug_renderer_info'), rend = info ? String(x.gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    var soft = /swiftshader|llvmpipe|software|softpipe/i.test(rend);
+    if (soft){ var ext = x.gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); x = faz(false); if (!x.gl) return; }
+    var gl = x.gl, sh = function(t, src){ var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     var pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec4 c;varying vec4 v;void main(){v=c;gl_Position=vec4(p,1.0);}'));
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, SU_VS));
     gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec4 v;void main(){gl_FragColor=v;}'));
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
-    $('suSt').insertBefore(cv, suCv);
-    suGL = { cv: cv, gl: gl, pr: pr, buf: gl.createBuffer(), aP: gl.getAttribLocation(pr, 'p'), aC: gl.getAttribLocation(pr, 'c') };
+    $('suSt').insertBefore(x.cv, suCv);
+    suGL = { cv: x.cv, gl: gl, pr: pr, soft: soft, b: [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()], n: [0, 0, 0],
+      aP: gl.getAttribLocation(pr, 'p'), aC: gl.getAttribLocation(pr, 'c'), aO: gl.getAttribLocation(pr, 'o'),
+      uR: gl.getUniformLocation(pr, 'r'), uK: gl.getUniformLocation(pr, 'k'), uT: gl.getUniformLocation(pr, 't'), uF: gl.getUniformLocation(pr, 'fw') };
+    suCenaK = '';
+    /* sem GPU, o vidro fosco (desfoque do fundo) por cima do 3D também é refeito a cada quadro: vira fundo liso */
+    if (soft) $('setup').classList.add('leve');
   } catch (e) { suGL = null; }
 }
-function suGLdesenha(lista, modo){
-  var gl = suGL.gl, n = lista.length / 7; if (!n) return;
-  gl.bindBuffer(gl.ARRAY_BUFFER, suGL.buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lista), gl.STREAM_DRAW);
-  gl.enableVertexAttribArray(suGL.aP); gl.vertexAttribPointer(suGL.aP, 3, gl.FLOAT, false, 28, 0);
-  gl.enableVertexAttribArray(suGL.aC); gl.vertexAttribPointer(suGL.aC, 4, gl.FLOAT, false, 28, 12);
-  gl.drawArrays(modo, 0, n);
+/* monta os 3 buffers (faces opacas, contornos e vidro) a partir das faces no mundo: só quando a cena muda */
+function suGLmonta(){
+  var gl = suGL.gl, cnt = [0, 0, 0], i, f, P;
+  suFaces.forEach(function(f){ var n = f.w.length - 2; if (f.a === 1){ cnt[0] += n * 3; if (!f.e) cnt[1] += f.w.length * 2; } else cnt[2] += n * 3; });
+  var A = [new Float32Array(cnt[0] * 11), new Float32Array(cnt[1] * 11), new Float32Array(cnt[2] * 11)], pos = [0, 0, 0];
+  var put = function(k, q, c, a, o, dz){
+    var B = A[k], j = pos[k]; B[j] = q[0]; B[j + 1] = q[1]; B[j + 2] = q[2]; B[j + 3] = c[0] / 255; B[j + 4] = c[1] / 255; B[j + 5] = c[2] / 255; B[j + 6] = a;
+    B[j + 7] = o ? o[0] : 0; B[j + 8] = o ? o[1] : 0; B[j + 9] = o ? o[2] : 0; B[j + 10] = dz; pos[k] = j + 11;
+  };
+  var PRETO = [0, 0, 0];
+  for (var fi = 0; fi < suFaces.length; fi++){
+    f = suFaces[fi]; P = f.w; var c = suRGB(f, true), k = f.a === 1 ? 0 : 2;
+    for (i = 1; i < P.length - 1; i++){ put(k, P[0], c, f.a, f.fora, 0); put(k, P[i], c, f.a, f.fora, 0); put(k, P[i + 1], c, f.a, f.fora, 0); }
+    if (f.a === 1 && !f.e) for (i = 0; i < P.length; i++){ put(1, P[i], PRETO, 0.13, null, -0.0006); put(1, P[(i + 1) % P.length], PRETO, 0.13, null, -0.0006); }
+  }
+  for (i = 0; i < 3; i++){ gl.bindBuffer(gl.ARRAY_BUFFER, suGL.b[i]); gl.bufferData(gl.ARRAY_BUFFER, A[i], gl.STATIC_DRAW); suGL.n[i] = cnt[i]; }
 }
+function suGLdesenha(i, modo){
+  var gl = suGL.gl; if (!suGL.n[i]) return;
+  gl.bindBuffer(gl.ARRAY_BUFFER, suGL.b[i]);
+  gl.enableVertexAttribArray(suGL.aP); gl.vertexAttribPointer(suGL.aP, 3, gl.FLOAT, false, 44, 0);
+  gl.enableVertexAttribArray(suGL.aC); gl.vertexAttribPointer(suGL.aC, 4, gl.FLOAT, false, 44, 12);
+  gl.enableVertexAttribArray(suGL.aO); gl.vertexAttribPointer(suGL.aO, 4, gl.FLOAT, false, 44, 28);
+  gl.drawArrays(modo, 0, suGL.n[i]);
+}
+/* um quadro: só a câmera vai para a placa */
 function suDrawGL(){
-  var gl = suGL.gl, W = suW, H = suH, opaco = [], linha = [], vidro = [];
-  var v = function(arr, q, c, a, dz){ arr.push(q[0] / W * 2 - 1, 1 - q[1] / H * 2, q[2] / 1500 + (dz || 0), c[0] / 255, c[1] / 255, c[2] / 255, a); };
-  suFaces.forEach(function(f){
-    var c = suRGB(f), P = f.p, alvo = f.a === 1 ? opaco : vidro;
-    for (var i = 1; i < P.length - 1; i++){ v(alvo, P[0], c, f.a); v(alvo, P[i], c, f.a); v(alvo, P[i + 1], c, f.a); }
-    /* contorno fino nas arestas (as emendas dos pedaços não têm) */
-    if (f.a === 1 && !f.e) for (i = 0; i < P.length; i++){ var b = P[(i + 1) % P.length]; v(linha, P[i], [0, 0, 0], 0.13, -0.0006); v(linha, b, [0, 0, 0], 0.13, -0.0006); }
-  });
+  var gl = suGL.gl, fw = suFrente();
   gl.viewport(0, 0, suGL.cv.width, suGL.cv.height);
   gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.useProgram(suGL.pr);
+  gl.uniform4f(suGL.uR, Math.cos(suCam.yaw), Math.sin(suCam.yaw), Math.cos(suCam.pitch), Math.sin(suCam.pitch));
+  gl.uniform3f(suGL.uK, suEsc(), suCam.px, suCam.py); gl.uniform2f(suGL.uT, suW, suH); gl.uniform3f(suGL.uF, fw[0], fw[1], fw[2]);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-  gl.disable(gl.BLEND); gl.depthMask(true); suGLdesenha(opaco, gl.TRIANGLES);
+  gl.disable(gl.BLEND); gl.depthMask(true); suGLdesenha(0, gl.TRIANGLES);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-  suGLdesenha(linha, gl.LINES); suGLdesenha(vidro, gl.TRIANGLES);
+  suGLdesenha(1, gl.LINES); suGLdesenha(2, gl.TRIANGLES);
   gl.depthMask(true);
+}
+/* chaves: a cena (peças, escolha, lixeira) e a câmera; o que não mudou não é refeito */
+function suChaveCena(){ return JSON.stringify(suS) + '|' + suSel + '|' + suLixoOn; }
+function suChaveCam(){ return suCam.yaw + ',' + suCam.pitch + ',' + suCam.zoom + ',' + suCam.px + ',' + suCam.py + ',' + suW + ',' + suH; }
+/* as faces guardam a posição na tela para o toque: refaz só quando a câmera mudou desde a última vez */
+function suReprojeta(){
+  var ck = suChaveCam(); if (ck === suCamK) return; suCamK = ck;
+  for (var i = 0; i < suFaces.length; i++){
+    var f = suFaces[i], z = 0;
+    for (var j = 0; j < f.w.length; j++){ var q = suPro(f.w[j][0], f.w[j][1], f.w[j][2]); f.p[j] = q; z += q[2]; }
+    f.z = z / f.w.length;
+  }
 }
 function suDraw(){
   suRaf = 0; if (!suW) return;
-  suCena();
-  var g = suCtx; g.setTransform(suDpr, 0, 0, suDpr, 0, 0); g.clearRect(0, 0, suW, suH);
-  suFaces.sort(function(a, b){ return a.k - b.k || b.z - a.z; });
-  /* com WebGL a profundidade resolve sozinha; o acerto de ordem só é preciso no desenho 2D */
-  if (!suGL) suOrdena();
-  g.lineJoin = 'round'; g.lineWidth = 0.6;
-  if (suGL) suDrawGL();
-  else suFaces.forEach(function(f){
-    g.beginPath(); g.moveTo(f.p[0][0], f.p[0][1]);
-    for (var i = 1; i < f.p.length; i++) g.lineTo(f.p[i][0], f.p[i][1]);
-    g.closePath(); var cor = suCor(f); g.fillStyle = cor; g.fill();
-    /* peças cortadas em pedaços: a linha tem a cor da face, para não aparecer emenda */
-    if (f.a === 1){ g.strokeStyle = f.e ? cor : 'rgba(0,0,0,.10)'; g.stroke(); }
-  });
-  /* onde as peças caem */
+  var ck = suChaveCena();
+  if (suGL){
+    if (ck !== suCenaK){ suCena(); suCenaK = ck; suCamK = suChaveCam(); suGLmonta(); }
+    suDrawGL();
+  } else {
+    suCena(); suCenaK = ck; suCamK = suChaveCam();
+    var g = suCtx; g.setTransform(suDpr, 0, 0, suDpr, 0, 0); g.clearRect(0, 0, suW, suH);
+    suFaces.sort(function(a, b){ return a.k - b.k || b.z - a.z; });
+    suOrdena();
+    g.lineJoin = 'round'; g.lineWidth = 0.6;
+    suFaces.forEach(function(f){
+      g.beginPath(); g.moveTo(f.p[0][0], f.p[0][1]);
+      for (var i = 1; i < f.p.length; i++) g.lineTo(f.p[i][0], f.p[i][1]);
+      g.closePath(); var cor = suCor(f); g.fillStyle = cor; g.fill();
+      /* peças cortadas em pedaços: a linha tem a cor da face, para não aparecer emenda */
+      if (f.a === 1){ g.strokeStyle = f.e ? cor : 'rgba(0,0,0,.10)'; g.stroke(); }
+    });
+  }
+  suRotulo(); suAlca(); suTiraVis();
+}
+/* "Saída" é um texto da página (não precisa redesenhar o canvas a cada quadro) */
+var suSaidaEl = null;
+function suRotulo(){
+  if (!suSaidaEl){ suSaidaEl = document.createElement('span'); suSaidaEl.className = 'susaida'; suSaidaEl.textContent = 'Saída'; suSaidaEl.setAttribute('aria-hidden', 'true'); $('suSt').insertBefore(suSaidaEl, $('suLab')); }
   var s = suPro(-26, 2, SU.W / 2);
-  g.font = '600 12px -apple-system,system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(120,120,128,.95)';
-  g.fillText('Saída', s[0], s[1] + 4);
-  suAlca(); suTiraVis();
+  suSaidaEl.style.transform = 'translate(' + s[0].toFixed(1) + 'px,' + (s[1] + 4).toFixed(1) + 'px) translate(-50%,-75%)';
 }
 /* a ordem de trás para frente erra quando duas peças compridas se cruzam: aqui a canaleta é posta
    logo depois (ou antes) dos pedaços do seu perfil que estão perto dela, conforme o lado que a câmera vê */
@@ -3741,9 +3870,11 @@ function suOrdena(){
 function suPinta(){ if (!suRaf) suRaf = requestAnimationFrame(suDraw); }
 function suMedir(){
   var st = $('suSt'), r = st.getBoundingClientRect();
-  suW = r.width; suH = r.height; suDpr = Math.min(3, window.devicePixelRatio || 1);
-  suCv.width = Math.round(suW * suDpr); suCv.height = Math.round(suH * suDpr);
-  if (suGL){ suGL.cv.width = suCv.width; suGL.cv.height = suCv.height; }
+  /* até 2x de resolução (3x no celular quase não se vê e custa 2,25x mais pixels); sem GPU, 1x */
+  suW = r.width; suH = r.height; suDpr = Math.min(suGL && suGL.soft ? 1 : 2, window.devicePixelRatio || 1);
+  var w = Math.round(suW * suDpr), h = Math.round(suH * suDpr);
+  if (suGL){ if (suGL.cv.width !== w || suGL.cv.height !== h){ suGL.cv.width = w; suGL.cv.height = h; } if (suCv.width !== 1){ suCv.width = 1; suCv.height = 1; } }
+  else if (suCv.width !== w || suCv.height !== h){ suCv.width = w; suCv.height = h; }
   suPinta();
 }
 window.addEventListener('resize', function(){ if ($('setup').classList.contains('open')) suMedir(); });
@@ -3765,6 +3896,7 @@ function suProf(f, x, y){
   return a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * w;
 }
 function suHit(x, y){
+  suReprojeta();
   /* o acrílico (transparente) não pega o toque; perfil e canaleta têm preferência sobre a gaiola */
   var achou = '', i, f, perto = 1e9;
   /* a face que está na frente naquele ponto (pela profundidade, não pela ordem de pintura) */
