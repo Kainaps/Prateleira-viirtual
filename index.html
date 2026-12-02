@@ -3470,6 +3470,12 @@ var SUC = { alu: [196, 202, 211], lona: [46, 140, 90], rolo: [74, 76, 80], roda:
 var suAcc = [0, 122, 255];
 
 function suClone(s){ return suEncaixa(cleanSetup(JSON.parse(JSON.stringify(s || {})))); }
+/* põe o setup na tela; uma grande salva numa posição que hoje atravessaria algo é assentada no lugar livre mais perto */
+function suUsa(s){
+  suS = suClone(s);
+  suS.c.forEach(function(c){ if (c.t === 'g' && suPerfil(c.p) && suColide(c)) suCabe(c, 80); });
+  return suS;
+}
 /* o perfil é parafusado nas colunas da gaiola: fica na linha de uma das duas colunas (lado da saída ou da máquina) */
 function suColunas(g){ return [g + 2, g + 74]; }
 function suEncaixa(s){
@@ -3538,17 +3544,20 @@ function suGeo(c, p){
   var r = CAN[c.t].d / 2, a = c.a * Math.PI / 180, d = [Math.sin(a), -Math.cos(a), 0], lado = a < 0 ? -1 : 1, v = [lado * Math.cos(a), lado * Math.sin(a), 0];
   /* as costas da canaleta encostam na face do perfil; o furo fica 3 cm abaixo da borda de cima */
   /* o perfil tem 4 × 4 cm: a 3,4 cm do centro a canaleta só encosta, em qualquer inclinação */
-  var furo = [p.x + v[0] * (3.4 + r), SUY + p.h + v[1] * (3.4 + r), c.z];
+  /* a grande encosta de verdade no perfil (4 × 4 cm): a distância é o quanto o quadrado do perfil avança na direção dela */
+  var folga = c.t === 'g' ? 2 * (Math.abs(v[0]) + Math.abs(v[1])) + 0.12 : 3.4;
+  var furo = [p.x + v[0] * (folga + r), SUY + p.h + v[1] * (folga + r), c.z];
   /* a grossa é presa pelo meio; a fina e a pequena, pelo furo perto da ponta de cima */
   var dFuro = c.t === 'g' ? CAN.g.L / 2 : 3;
   var top = [furo[0] - d[0] * dFuro, furo[1] - d[1] * dFuro, furo[2]], len = CAN[c.t].L;
   /* em cima da esteira para na lona; na saída, para perto do chão */
   var chao = top[0] >= 0 && top[0] <= SU.L && top[1] > SUY ? SUY + 1 : 4;
-  if (d[1] < 0) len = Math.min(len, (top[1] - chao) / -d[1]);
-  return { r: r, top: top, d: d, v: v, lado: lado, dFuro: dFuro, len: Math.max(dFuro + 4, len) };
+  /* a grande é rígida e tem o comprimento de verdade: quem impede de entrar na lona é a física (suColide) */
+  if (d[1] < 0 && c.t !== 'g') len = Math.min(len, (top[1] - chao) / -d[1]);
+  return { r: r, top: top, d: d, v: v, lado: lado, dFuro: dFuro, folga: folga, len: Math.max(dFuro + 4, len) };
 }
 function suMeiaCana(c, p){
-  var g = suGeo(c, p), N = 8, tag = 'c:' + c.i;
+  var g = suGeo(c, p), N = c.t === 'g' ? 14 : 8, tag = 'c:' + c.i;
   var pt = function(th, s){
     var cx = g.top[0] + g.d[0] * s - g.v[0] * g.r * Math.sin(th), cy = g.top[1] + g.d[1] * s - g.v[1] * g.r * Math.sin(th);
     return [cx, cy, g.top[2] + g.r * Math.cos(th)];
@@ -3559,7 +3568,10 @@ function suMeiaCana(c, p){
     var yb = SUY + p.h, pa = suPro(p.x, yb, c.z)[2], pb = suPro(p.x + g.v[0] * 6, yb + g.v[1] * 6, c.z)[2];
     suOrdem.push({ c: tag, p: 'p:' + p.i, z: c.z, r: g.r + 8, frente: pb < pa }); suEmenda = true;
     for (var j = 0, NL = Math.max(2, Math.ceil(g.len / 12)); j < NL; j++)
+    {
       suQuad([pt(a0, g.len * j / NL), pt(a1, g.len * j / NL), pt(a1, g.len * (j + 1) / NL), pt(a0, g.len * (j + 1) / NL)], SUC.can, tag + ':' + (j < NL / 2 ? 0 : 1));
+      if (c.t === 'g'){ var am = (a0 + a1) / 2; suFaces[suFaces.length - 1].fora = [-g.v[0] * Math.sin(am), -g.v[1] * Math.sin(am), Math.cos(am)]; }
+    }
   }
   suEmenda = false; suVies = 0;
   /* parafuso atravessando o furo da canaleta e o perfil, com a porca do outro lado */
@@ -3568,10 +3580,19 @@ function suMeiaCana(c, p){
   var ob = function(a0, a1, h){
     var q = function(a, s1, s2){ return [o[0] + v[0] * a + w[0] * s1, o[1] + v[1] * a + w[1] * s1, o[2] + s2]; };
     var P = [q(a0, -h, -h), q(a1, -h, -h), q(a1, h, -h), q(a0, h, -h), q(a0, -h, h), q(a1, -h, h), q(a1, h, h), q(a0, h, h)];
-    [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]].forEach(function(f){ suQuad(f.map(function(i){ return P[i]; }), SUC.aco, tag + ':0'); });
+    /* na grande o parafuso fica sempre cor de aço (não acende junto ao escolher), para não parecer peça solta */
+    var tg = c.t === 'g' ? '' : tag + ':0';
+    [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]].forEach(function(f){ suQuad(f.map(function(i){ return P[i]; }), SUC.aco, tg); });
   };
-  var parede = 3.4 + g.r - Math.sqrt(g.r * g.r - 0.8 * 0.8);
-  ob(-3.2, -2, 1.5); ob(-2, 3.4, 0.5); ob(parede + 0.02, parede + 0.7, 0.75);
+  var parede = g.folga + g.r - Math.sqrt(g.r * g.r - 0.8 * 0.8);
+  if (c.t === 'g'){
+    /* grande: só a cabeça redonda do parafuso aparece, apoiada no fundo da calha bem em cima do perfil (corpo e porca ficam escondidos) */
+    var fundo = g.folga + 0.09, cab = [], NC = 12, w2 = [g.d[0], g.d[1], 0];
+    for (var kk = 0; kk < NC; kk++){ var an = 2 * Math.PI * kk / NC; cab.push([o[0] + v[0] * fundo + w2[0] * Math.cos(an) * 1.1, o[1] + v[1] * fundo + w2[1] * Math.cos(an) * 1.1, o[2] + Math.sin(an) * 1.1]); }
+    suEmenda = true;
+    for (kk = 1; kk < NC - 1; kk++) suQuad([cab[0], cab[kk], cab[kk + 1]], [178, 182, 188], '');
+    suEmenda = false;
+  } else { ob(-3.2, -2, 1.5); ob(-2, 3.4, 0.5); ob(parede + 0.02, parede + 0.7, 0.75); }
 }
 function suGx(){ return suS ? suS.g : 124; }
 function suCena(){
@@ -3622,8 +3643,12 @@ function suCena(){
 }
 
 /* ---- pintura ---- */
+/* direção para onde a câmera olha (no mundo): serve para saber se vemos o lado de dentro da calha */
+function suFrente(){ var cy = Math.cos(suCam.yaw), sy = Math.sin(suCam.yaw), cp = Math.cos(suCam.pitch), sp = Math.sin(suCam.pitch); return [sy * cp, -sp, cy * cp]; }
 function suRGB(f){
   var c = f.c, sel = suSel && f.t && f.t.split(':')[1] === suSel, m = f.l;
+  /* canaleta grande: o lado de dentro da calha é um pouco mais escuro, para ler como calha aberta */
+  if (f.fora){ var fw = suFrente(); if (f.fora[0] * fw[0] + f.fora[1] * fw[1] + f.fora[2] * fw[2] > 0) m *= 0.91; }
   if (sel) c = suLixoOn ? [255, 59, 48] : c.map(function(v, i){ return Math.round(v * 0.45 + suAcc[i] * 0.55); });
   return [Math.round(c[0] * m), Math.round(c[1] * m), Math.round(c[2] * m)];
 }
@@ -3848,15 +3873,17 @@ function suObstaculos(dono){
   return o;
 }
 /* eixo da canaleta (do topo até a ponta), com o raio dela */
-function suEixo(c){ var p = suPerfil(c.p), g = suGeo(c, p); return { a: g.top, b: [g.top[0] + g.d[0] * g.len, g.top[1] + g.d[1] * g.len, g.top[2]], r: g.r * 0.9 }; }
+function suEixo(c){ var p = suPerfil(c.p), g = suGeo(c, p); return { a: g.top, b: [g.top[0] + g.d[0] * g.len, g.top[1] + g.d[1] * g.len, g.top[2]], r: g.r * (c.t === 'g' ? 1 : 0.9), g: c.t === 'g' }; }
 function suDistSeg(q, a, b){
   var ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], t = ((q[0] - a[0]) * ab[0] + (q[1] - a[1]) * ab[1] + (q[2] - a[2]) * ab[2]) / ((ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2]) || 1);
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(q[0] - a[0] - ab[0] * t, q[1] - a[1] - ab[1] * t, q[2] - a[2] - ab[2] * t);
 }
 function suColide(c){
-  var e = suEixo(c), r = e.r, obs = suObstaculos(c.p), L = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]), n = Math.max(2, Math.ceil(L / 2));
+  var e = suEixo(c), r = e.r, obs = suObstaculos(c.p), L = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]);
   var outras = suS.c.filter(function(o){ return o.i !== c.i && suPerfil(o.p); }).map(suEixo);
+  if (e.g) return suColideGrande(e, obs, outras);
+  var n = Math.max(2, Math.ceil(L / 2));
   /* em cima da esteira a canaleta para na lona: o que está da lona para baixo ela não alcança */
   if (e.a[0] >= 0 && e.a[0] <= SU.L && e.a[1] > SUY) obs = obs.filter(function(b){ return b[4] > SUY; });
   for (var k = 0; k <= n; k++){
@@ -3871,13 +3898,30 @@ function suColide(c){
   }
   return false;
 }
-/* tenta pôr a canaleta onde o dedo quer; se bater em algo, para encostada */
+/* canaleta grande: tubo do raio dela ao longo do eixo inteiro (70 cm), contra a distância real até cada caixa.
+   A lona entra como obstáculo: a grande não é cortada, ela para antes de encostar. */
+function suDistCaixa(q, b){
+  var dx = Math.max(b[0] - q[0], 0, q[0] - b[3]), dy = Math.max(b[1] - q[1], 0, q[1] - b[4]), dz = Math.max(b[2] - q[2], 0, q[2] - b[5]);
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+function suColideGrande(e, obs, outras){
+  var r = e.r, L = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]), n = Math.max(2, Math.ceil(L));
+  /* a lona é a caixa da esteira inteira até a superfície; o chão também conta */
+  obs = obs.concat([[-3, 0, 0, 203, SUY, SU.W], [-60, -40, -40, 260, 0, 120]]);
+  for (var k = 0; k <= n; k++){
+    var t = k / n, q = [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t, e.a[2]];
+    for (var i = 0; i < obs.length; i++) if (suDistCaixa(q, obs[i]) < r) return true;
+    for (var j = 0; j < outras.length; j++) if (suDistSeg(q, outras[j].a, outras[j].b) < r + outras[j].r) return true;
+  }
+  return false;
+}
+/* tenta pôr a canaleta onde o dedo quer; se bater em algo, para encostada (a grande para no grau exato do encosto) */
 function suInclina(c, alvo){
   if (alvo === c.a) return false;
   var livre0 = !suColide(c), a0 = c.a, passo = alvo > a0 ? 1 : -1, ok = a0;
   if (!livre0){ c.a = alvo; return true; }
   for (var a = a0 + passo; passo > 0 ? a <= alvo : a >= alvo; a += passo){
-    c.a = a; if (suColide(c)) break; if (a % 5 === 0 || a === alvo) ok = a;
+    c.a = a; if (suColide(c)) break; if (a % 5 === 0 || a === alvo || c.t === 'g') ok = a;
   }
   c.a = ok;
   if (ok !== alvo) suBateu();
@@ -4118,7 +4162,7 @@ function suCriar(k, xy){
   if (k === 'g' && !suS.p.length){ toast('Coloque um perfil primeiro: a canaleta grossa prende nele.'); return ''; }
   if (suS.c.length >= SU.NC){ toast('No máximo ' + SU.NC + ' canaletas.'); return ''; }
   var c;
-  if (k === 'g'){ var ps = suPerfil(suSel); c = { i: suId('c'), t: k, p: (ps && !ps.fixo ? ps : perfisOrdem(suS)[suS.p.length - 1]).i, z: 40, a: 0 }; }
+  if (k === 'g'){ var ps = suPerfil(suSel); c = { i: suId('c'), t: k, p: (ps && !ps.fixo ? ps : perfisOrdem(suS)[suS.p.length - 1]).i, z: 40, a: 30 }; }
   else {
     /* na saída: inclinada para fora, num lugar livre do perfil */
     c = { i: suId('c'), t: k, p: 'f0', z: 20, a: -30 };
@@ -4129,7 +4173,7 @@ function suCriar(k, xy){
   if (!suCabe(c, 80)){
     /* não coube nesse perfil: tenta nos outros (a grossa, nos de trás) */
     var outros = suPerfisPara(c.t).filter(function(p){ return p.i !== c.p; }), ok = false;
-    for (var i = 0; i < outros.length && !ok; i++){ c.p = outros[i].i; c.z = 40; c.a = 0; ok = suCabe(c, 80); }
+    for (var i = 0; i < outros.length && !ok; i++){ c.p = outros[i].i; c.z = 40; c.a = c.t === 'g' ? 30 : 0; ok = suCabe(c, 80); }
     if (!ok){ suS.c.pop(); toast('Não tem espaço livre para essa canaleta aí.'); return ''; }
   }
   return c.i;
@@ -4209,17 +4253,17 @@ function suEntrada(){
 function abrirSetup(m){
   if (!m) return;
   if (!suGL && !suGL0){ suGL0 = true; suIniciaGL(); }
-  suM = m; suEd = false; suS = suClone(m.su); suSel = ''; suCam = SUCAM();
+  suM = m; suEd = false; suUsa(m.su); suSel = ''; suCam = SUCAM();
   try { var ac = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); if (/^#[0-9a-f]{6}$/i.test(ac)) suAcc = [1, 3, 5].map(function(i){ return parseInt(ac.substr(i, 2), 16); }); } catch (e) {}
   $('suT').textContent = 'Setup · Garra ' + label(m);
   openModal('setup'); suModo();
   setTimeout(function(){ suMedir(); suEntrada(); }, 30);
 }
-function suEditar(){ suEd = true; suS = suClone(suM.su); suSnap = JSON.stringify([suS.p, suS.c, suS.g]); suSel = ''; suModo(); }
+function suEditar(){ suEd = true; suUsa(suM.su); suSnap = JSON.stringify([suS.p, suS.c, suS.g]); suSel = ''; suModo(); }
 function suFechar(){ closeModal('setup'); suM = null; suEd = false; suSemUndo(); if (selected) setupRow(selected); }
 $('suNovo').addEventListener('click', suEditar);
 $('suX').addEventListener('click', function(){
-  if (suEd){ suEd = false; suS = suClone(suM.su); suSel = ''; suModo(); return; }
+  if (suEd){ suEd = false; suUsa(suM.su); suSel = ''; suModo(); return; }
   suFechar();
 });
 $('suOk').addEventListener('click', function(){
@@ -4229,7 +4273,7 @@ $('suOk').addEventListener('click', function(){
   s.by = NAME || 'Sem nome'; s.at = Date.now();
   salvarSetup(m, s, function(){
     log('set', m, resumoSetup(m.su));
-    suEd = false; suS = suClone(m.su); suSel = ''; suModo();
+    suEd = false; suUsa(m.su); suSel = ''; suModo();
     toast('Setup da garra ' + label(m) + ' salvo');
   });
 });
@@ -4239,7 +4283,7 @@ function suNuvem(by){
   var n = by[suM.id];
   if (!n){ suFechar(); return; }
   suM = n;
-  if (!suEd){ suS = suClone(n.su); suModo(); suPinta(); }
+  if (!suEd){ suUsa(n.su); suModo(); suPinta(); }
 }
 
 /* linha "Setup" na folha da garra */
