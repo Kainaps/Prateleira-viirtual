@@ -761,6 +761,11 @@ html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not
 #setup.leve .sust *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #setup.leve .sucentro,#setup.leve .sutira,#setup.leve .sulixo:not(.on){background:color-mix(in srgb,var(--card) 97%,transparent)}
 .modal:not(.open):not(.saindo){content-visibility:hidden}
+/* remover troca: discreto, vermelho, embaixo do salvar */
+.tdel{display:block;width:100%;height:44px;margin-top:6px;border:0;border-radius:12px;background:none;color:#ff3b30;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background-color .15s ease-out}
+.tdel[hidden]{display:none}
+.tdel:active{background:color-mix(in srgb,#ff3b30 10%,transparent)}
+#ask.topo{z-index:26}
 
 </style>
 </head>
@@ -1066,6 +1071,7 @@ html.tampa body>:not(.modal):not(.sheet):not(#login):not(script):not(.toast):not
       <div class="tprev" id="tPrev" aria-live="polite"></div>
       <p class="err inl" id="tErr" role="alert"></p>
       <button type="submit" class="cta" id="tGo">Adicionar troca</button>
+      <button type="button" class="tdel" id="tDel" hidden>Remover troca</button>
     </form>
     <div id="tList"></div>
   </div>
@@ -1957,6 +1963,7 @@ function closeSheets(){
   selected = null;
   eSel = null; if ($('eList')) markEst(false);
   ['sheet', 'menu', 'ask', 'esheet'].forEach(function(id){ $(id).classList.remove('open'); $(id).setAttribute('aria-hidden', 'true'); });
+  $('ask').classList.remove('topo');
   mark();
 }
 
@@ -3000,15 +3007,27 @@ function editarTroca(t){
   trEditId = t.id;
   $('tN').value = t.n; $('tQ').value = t.q; $('tH').value = t.h ? hm(new Date(t.h)) : '';
   $('tEditQ').textContent = 'máquina ' + t.q; $('tEdit').hidden = false;
-  $('tGo').textContent = 'Salvar alteração';
+  $('tGo').textContent = 'Salvar alteração'; $('tDel').hidden = false;
   clearErr($('tErr'), $('tg')); previewTroca(); drawTrocas();
   $('trocas').scrollTo({ top: 0, behavior: 'smooth' });
 }
 function sairEdicao(){
-  trEditId = ''; $('tEdit').hidden = true; $('tGo').textContent = 'Adicionar troca';
+  trEditId = ''; $('tEdit').hidden = true; $('tGo').textContent = 'Adicionar troca'; $('tDel').hidden = true;
   $('tN').value = ''; $('tQ').value = ''; $('tH').value = ''; previewTroca(); clearErr($('tErr'), $('tg'));
 }
 $('tEditX').addEventListener('click', function(){ sairEdicao(); drawTrocas(); });
+/* remover uma troca colocada errado: pede confirmação (por cima da lista) e tira de todos os celulares */
+$('tDel').addEventListener('click', function(){
+  var t = null; TR.forEach(function(x){ if (x.id === trEditId) t = x; });
+  if (!t){ sairEdicao(); drawTrocas(); return; }
+  ask('Remover esta troca da lista?', 'Remover', function(){
+    if (trEditId === t.id) sairEdicao();
+    delTroca(t.id);
+    if (CLOUD){ TR = TR.filter(function(x){ return x.id !== t.id; }); updateTrocas(); }
+    toast('Troca removida');
+  }, 'Molde ' + t.n + ' · máquina ' + t.q, true);
+  $('ask').classList.add('topo');
+});
 
 $('tf').addEventListener('submit', function(e){
   e.preventDefault();
